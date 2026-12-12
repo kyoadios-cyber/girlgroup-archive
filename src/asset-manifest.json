@@ -1,7 +1,8 @@
 {
- "version": "07e6d9b56c87",
+ "version": "0c6cd5dd21bd",
  "files": [
   "./",
+  "albums.js",
   "data.js",
   "fonts.css",
   "fonts/LICENSE-BlackHanSans.txt",

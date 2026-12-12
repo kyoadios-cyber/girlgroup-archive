@@ -13,7 +13,7 @@ const html = readFileSync(join(src, "index.html"), "utf8");
 [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach((m, i) => {
   try { new vm.Script(m[1]); ok(`index.html 인라인 스크립트 #${i + 1} 문법`); } catch (e) { bad(`인라인 스크립트 #${i + 1}: ${e.message}`); }
 });
-for (const f of ["data.js", "social.js", "photos.js", "sw.js"]) {
+for (const f of ["data.js", "social.js", "photos.js", "albums.js", "sw.js"]) {
   try { new vm.Script(readFileSync(join(src, f), "utf8")); ok(`${f} 문법`); } catch (e) { bad(`${f}: ${e.message}`); }
 }
 const ctx = { window: {} };

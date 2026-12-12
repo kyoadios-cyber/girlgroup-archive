@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>K-POP 걸그룹 아카이브</title>
+<meta name="theme-color" content="#e0262e">
+<meta name="description" content="나무위키 걸그룹 목록 전체를 세대별로 모은 K-POP 걸그룹 아카이브">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="걸그룹 아카이브">
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* VOICE: 연예 매체 인포그래픽 카드처럼 굵고 즉각적
+   IDEA: 인스타그램 '한 장 요약' 포스터 — 흰 종이 위 검은 괘선 표, 빨간 숫자
+   PICTURE: 멤버 이름 타일로 만든 단체 사진 자리
+   COLOUR/TYPE: 종이 흰색, 먹색, 신호 빨강 #e0262e / Black Han Sans + Noto Sans KR
+   LAYOUT: 좌측 세대별 목록 + 검색, 우측 포스터 카드, 멤버 클릭 시 프로필 시트 */
+:root{color-scheme:light dark;--bg:light-dark(#ecebe7,#141414);--side:light-dark(#fff,#1d1d1d);--ink:light-dark(#111,#eee);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#d9d8d3,#333);--red:#e0262e;--on:#17a35a;--pause:#f0a020;--off:#9a9a9a;--paper:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.app{display:grid;grid-template-columns:310px minmax(0,1fr);min-height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{padding:18px 18px 10px;font:26px/1.05 "Black Han Sans",sans-serif}
+.brand small{display:block;font:500 13px/1.4 "Noto Sans KR";color:var(--mute);margin-top:6px}
+.search{padding:0 14px 8px}
+.search input{width:100%;height:44px;border:2px solid var(--ink);border-radius:0;padding:0 12px;font-size:16px;background:transparent;color:var(--ink)}
+.opts{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 16px 8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.opts label{display:flex;align-items:center;gap:6px;min-height:32px;cursor:pointer;color:var(--ink);font-weight:500}
+.opts input{width:18px;height:18px;accent-color:var(--red)}
+.legend{display:flex;gap:10px;padding:0 16px 8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.list{overflow-y:auto;flex:1;padding:0 8px 24px}
+.gen{width:100%;border:0;border-bottom:1px solid var(--line);color:var(--ink);text-align:left;min-height:44px;cursor:pointer;font:18px "Black Han Sans";padding:12px 10px 6px;display:flex;justify-content:space-between;align-items:baseline;position:sticky;top:0;background:var(--side);z-index:1}
+.gen span{font:500 13px "Noto Sans KR";color:var(--mute)}
+.gen .ar{display:inline-block;width:18px;transition:transform .15s}.gen[aria-expanded=false] .ar{transform:rotate(-90deg)}
+.gtools{display:flex;gap:6px;padding:0 14px 8px}.gtools button{flex:1;min-height:36px;border:1.5px solid var(--ink);background:transparent;font-size:13px;font-weight:700}
+.bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 10px}
+.bulkmsg{font-size:13px;color:#444}
+.item{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;border:0;background:none;text-align:left;padding:5px 10px;border-radius:6px}
+.item:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.item.on{background:var(--ink);color:var(--side)}
+.item b{font-weight:700}.item.basic b{font-weight:500}
+.item small{font-size:12px;opacity:.7}
+.item i{font-style:normal;font-size:12px;opacity:.6;margin-left:auto;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--on);box-shadow:0 0 0 2px var(--side)}
+.dot.pause{background:var(--pause)}.dot.off{background:var(--off)}.dot.unk{background:transparent;border:2px solid var(--off)}
+.empty{padding:20px 12px;color:var(--mute);font-size:14px}
+main{padding:clamp(16px,3vw,40px)}
+.poster{max-width:1040px;margin:0 auto;background:var(--paper);color:#111;border:3px solid #111;box-shadow:0 18px 40px -20px rgba(0,0,0,.45)}
+.top{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;font-weight:700;font-size:14px;border-bottom:3px solid #111;flex-wrap:wrap}
+.title{margin:0;font:clamp(34px,6.2vw,70px)/1.02 "Black Han Sans",sans-serif;padding:14px 14px 16px;border-bottom:3px solid #111;text-wrap:balance}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;border-bottom:3px solid #111}
+.photo{display:grid;gap:4px;padding:6px;background:#111;min-height:260px}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;border:0;color:#fff;text-align:left;min-height:100px;overflow:hidden}
+.tile::before{content:attr(data-c);position:absolute;right:-6px;top:-18px;font:110px/1 "Black Han Sans";opacity:.22}
+.tile b{font:22px "Black Han Sans";position:relative}.tile small{position:relative;font-size:13px;opacity:.92}
+.tile:hover{filter:brightness(1.12)}
+.head{padding:14px 16px;border-left:3px solid #111;display:flex;flex-direction:column;gap:8px}
+.head h2{margin:0;font:clamp(24px,3.4vw,34px)/1.1 "Black Han Sans"}
+.tag{align-self:flex-start;color:#fff;font:clamp(18px,2.4vw,26px)/1.2 "Black Han Sans";padding:2px 10px;background:var(--red)}
+.tag.off{background:#555}.tag.pause{background:#c77d00}
+.big{font:clamp(30px,4.8vw,52px)/1 "Black Han Sans";color:var(--red)}
+.big small{display:block;font:700 14px "Noto Sans KR";color:#111;margin-bottom:4px}
+.head p{margin:0;font-weight:700;font-size:clamp(16px,1.9vw,19px);border-top:2px solid #111;padding-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr}
+.box{padding:12px 14px 16px;border-bottom:3px solid #111}
+.grid>.box:not(.full):nth-of-type(odd){border-right:3px solid #111}
+.box.full{grid-column:1/-1}
+.lab{display:inline-block;background:#111;color:#fff;font:20px/1 "Black Han Sans";padding:7px 10px;margin-bottom:10px}
+.lab.red{background:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{border:1.5px solid #111;padding:6px 8px;text-align:left;vertical-align:top}
+th{width:96px;font-weight:900;background:#f4f4f2;white-space:nowrap}
+.songs{list-style:none;margin:0;padding:0;border:1.5px solid #111;display:grid;grid-template-columns:1fr 1fr}
+.songs li{display:flex;gap:10px;align-items:center;padding:6px 8px;border-top:1.5px solid #111;font:700 17px/1.2 "Noto Sans KR"}
+.songs li:nth-child(odd){border-right:1.5px solid #111}
+.songs li:nth-child(-n+2){border-top:0}
+.songs li:first-child{color:var(--red);font:21px/1.15 "Black Han Sans"}
+.songs .n{flex:none;width:26px;height:26px;display:grid;place-items:center;background:var(--red);color:#fff;font:15px "Black Han Sans"}
+.songs li:first-child .n{background:none;color:var(--red);font-size:22px}
+.songs .t{flex:1}
+.songs small{display:block;font:500 12px "Noto Sans KR";color:#444}
+.mv{flex:none;display:inline-flex;align-items:center;gap:4px;font:700 12px "Noto Sans KR";color:#fff;background:#111;padding:6px 8px;text-decoration:none;min-height:32px}
+.mv:hover{background:var(--red)}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) auto;border:1.5px solid #111}
+.stat div{padding:8px;border-top:1.5px solid #111;font-weight:700}
+.stat div:nth-child(-n+2){border-top:0}
+.stat .v{font:clamp(22px,3vw,30px)/1 "Black Han Sans";color:var(--red);text-align:right;white-space:nowrap;border-left:1.5px solid #111;display:flex;align-items:center;justify-content:flex-end}
+.ach{margin:0;padding:0;list-style:none;border:1.5px solid #111}
+.ach li{padding:7px 9px;border-top:1.5px solid #111;font-weight:500;font-size:15px}
+.ach li:first-child{border-top:0}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:flex;border:2px solid #111;margin-bottom:10px}
+.seg button{border:0;background:#fff;color:#111;padding:6px 12px;min-height:38px;font-size:14px;font-weight:700}
+.seg button.on{background:#111;color:#fff}
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px}
+.mem{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 10px;min-height:64px;border:1.5px solid #111;background:#fff;color:#111;text-align:left}
+.mem:hover{background:#111;color:#fff}
+.mem b{font-size:17px}.mem .d{font:700 14px "Noto Sans KR";color:var(--red)}.mem:hover .d{color:#ff8a8f}
+.mem small{font-size:12.5px;opacity:.75;line-height:1.35}
+.mem.former{border-style:dashed;background:#f6f6f4}
+.mem.former:hover{background:#444}
+.brands{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid #111}
+.brands div{padding:10px 4px;text-align:center;font:clamp(16px,2vw,21px) "Black Han Sans";border-right:1.5px solid #111;border-top:1.5px solid #111}
+.brands div:nth-child(3n){border-right:0}.brands div:nth-child(-n+3){border-top:0}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{color:#111;font-weight:700;border:2px solid #111;padding:8px 12px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.links a:hover{background:#111;color:#fff}
+.note{font-size:13px;color:#555;margin:8px 0 0}
+.basicmsg{font-size:16px;line-height:1.7}
+.foot{max-width:1040px;margin:14px auto 0;font-size:13px;color:var(--mute)}
+dialog{border:3px solid #111;padding:0;width:min(520px,94vw);max-height:90vh;background:#fff;color:#111}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dh{background:#111;color:#fff;padding:16px 56px 16px 18px;position:relative}
+.dh h3{margin:0;font:34px/1.05 "Black Han Sans"}.dh p{margin:4px 0 0;font-size:14px;opacity:.85}
+.dh .x{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:26px}
+.db{padding:14px 18px 18px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid #111;margin-bottom:10px}
+.kpis div{padding:8px;border-right:1.5px solid #111}.kpis div:last-child{border-right:0}
+.kpis b{display:block;font:26px/1.05 "Black Han Sans";color:var(--red);white-space:nowrap}.kpis span{font-size:12px;color:#444}
+.tile.has{background-size:cover!important;background-position:center top!important}
+.tile.has::before{content:"";background:linear-gradient(transparent 45%,rgba(0,0,0,.75));inset:0;top:0;right:0;opacity:1}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:center top;border:1.5px solid #111;float:right;margin:-2px -2px 0 6px}
+.mem{display:block}.mem b,.mem .d,.mem small{display:block}
+.pic{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.pic .ph{width:120px;height:150px;border:1.5px solid #111;background:#eee center top/cover;display:grid;place-items:center;font:40px "Black Han Sans";color:#999}
+.pic .btns{display:flex;flex-direction:column;gap:8px}
+.pbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border:2px solid #111;background:#111;color:#fff;font-weight:700;cursor:pointer}
+.pbtn.ghost{background:#fff;color:#111}
+.pbtn input{position:absolute;width:1px;height:1px;opacity:0}
+.drop{outline:3px dashed var(--red);outline-offset:-6px}
+.left{display:inline-block;background:#666;color:#fff;font-weight:700;font-size:13px;padding:2px 8px;margin-bottom:8px}
+@media(max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}.list{max-height:42vh}}
+@media(max-width:640px){.hero,.grid,.songs{grid-template-columns:1fr}.head{border-left:0;border-top:3px solid #111}.grid>.box:not(.full):nth-of-type(odd){border-right:0}.songs li:nth-child(odd){border-right:0}.songs li:nth-child(2){border-top:1.5px solid #111}th{width:80px}.photo{min-height:0}.tile{min-height:80px}.tile::before{font-size:78px}.kpis b{font-size:21px}}
+@media(prefers-reduced-motion:no-preference){.poster{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">K-POP 걸그룹 아카이브<small>나무위키 걸그룹 목록 전체 · 세대별 가나다순</small></div>
+    <div class="search"><input id="q" type="search" placeholder="그룹·멤버 이름 검색 (예: 윈터, IVE)" aria-label="검색" autocomplete="off"></div>
+    <div class="opts"><span id="count"></span><label><input type="checkbox" id="onlyDetail"> 상세 프로필만</label></div>
+    <div class="gtools"><button id="openAll">세대 모두 펼치기</button><button id="closeAll">모두 접기</button></div>
+    <div class="legend" aria-label="상태 범례"><span><i class="dot"></i>활동</span><span><i class="dot pause"></i>중단</span><span><i class="dot off"></i>해체</span><span><i class="dot unk"></i>미확인</span></div>
+    <nav class="list" id="list" aria-label="걸그룹 목록"></nav>
+  </aside>
+  <main>
+    <article class="poster" id="poster" aria-live="polite"></article>
+    <p class="foot">자료: 나무위키 '걸그룹/목록'과 언론 보도 종합 (2026년 11월 기준). 날짜는 YY-MM-DD, 연·월까지만 확인된 항목은 그 범위로 적었습니다. 포지션은 나무위키 표기를 요약했습니다. 'MV' 버튼은 유튜브에서 해당 곡 공식 뮤직비디오를 검색한 결과로 연결됩니다.</p>
+  </main>
+</div>
+<dialog id="dlg" aria-labelledby="dn"><div class="dh"><h3 id="dn"></h3><p id="dsub"></p><button class="x" id="dx" aria-label="닫기">×</button></div><div class="db" id="dbody"></div></dialog>
+<script src="data.js"></script>
+<script>
+{
+const GEN={0:["1세대 이전","~1996"],1:["1세대","1997~2004"],2:["2세대","2005~2011"],3:["3세대","2012~2017"],4:["4세대","2018~2022"],5:["5세대","2023~"]};
+const HUES=["#e0262e","#111","#2f4fd8","#d9469b","#0d8f6f","#e88a1a","#6a3fc8","#3a3a3a","#c9302c","#1f6f9e","#8b5a2b","#b8336a"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ko=new Intl.Collator("ko");
+const today=new Date();
+const norm=s=>String(s).toLowerCase().replace(/[^0-9a-z가-힣]/g,"");
+const genOf=y=>y<1997?0:y<=2004?1:y<=2011?2:y<=2017?3:y<=2022?4:5;
+const D=window.GG_DETAIL||[];
+const keys=new Map();D.forEach(g=>[g.ko,g.sk,g.en,...(g.al||[])].forEach(k=>keys.set(norm(k),g)));
+const B=[];
+for(const [y,str] of Object.entries(window.GG_ALL||{}))for(let n of str.split(", ")){const off=n.endsWith("※");n=n.replace("※","").trim();if(!keys.has(norm(n))){B.push({id:"b-"+B.length,ko:n,sk:n,en:n,gen:genOf(+y),debut:y,st:off?"해체":"미확인",basic:true});keys.set(norm(n),1)}}
+for(const p of (window.GG_PRE||"").split(", ")){const [n,y]=p.split("|");B.push({id:"b-"+B.length,ko:n,sk:n,en:n,gen:0,debut:y,st:"미확인",basic:true})}
+const G=[...D,...B];
+let cur=null,sortBy="age",openX=null,openF=false;
+let collapsed;try{const v=JSON.parse(localStorage.getItem("ggcollapsed"));collapsed=new Set(Array.isArray(v)?v:[0,1,2,3])}catch(e){collapsed=new Set([0,1,2,3])}
+const saveCol=()=>{try{localStorage.setItem("ggcollapsed",JSON.stringify([...collapsed]))}catch(e){}};
+const nk=s=>String(s).toLowerCase().replace(/\.[a-z0-9]+$/,"").replace(/[^0-9a-z가-힣]/g,"");
+const pk=(g,x)=>"ggphoto:"+g.id+":"+x[0];
+function getPic(g,x){try{return localStorage.getItem(pk(g,x))}catch(e){return null}}
+function setPic(g,x,v){try{v?localStorage.setItem(pk(g,x),v):localStorage.removeItem(pk(g,x));return true}catch(e){return false}}
+function shrink(file){return new Promise((ok,no)=>{const r=new FileReader();r.onerror=no;r.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const W=360,sc=Math.min(1,W/im.width),c=document.createElement("canvas");c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.82))};im.src=r.result};r.readAsDataURL(file)})}
+async function savePic(file){if(!file||!/^image\//.test(file.type))return;try{const u=await shrink(file);if(!setPic(cur,openX,u)){$("#pmsg").textContent="저장 공간이 부족해 저장하지 못했습니다.";return}render(cur);openMem(openX,openF)}catch(e){$("#pmsg").textContent="이미지를 읽지 못했습니다."}}
+
+const isFull=b=>b&&b.length===10;
+function age(b,at=today){if(!isFull(b))return null;const d=new Date(b);let a=at.getFullYear()-d.getFullYear();const m=at.getMonth()-d.getMonth();if(m<0||(m===0&&at.getDate()<d.getDate()))a--;return a}
+function yy(b){if(!b)return"미확인";if(/^\d{2}-\d{2}/.test(b)&&b.length<=8)return b;const p=b.split("-");return p.length===1?p[0]:p.length===2?`${p[0].slice(2)}-${p[1]}`:`${p[0].slice(2)}-${p[1]}-${p[2]}`}
+function full(b){if(!b)return null;if(/^\d{2}-\d{2}-\d{2}$/.test(b))return(+b.slice(0,2)>40?"19":"20")+b;return b}
+function bk(b){return b?(b.length===4?b+"-12-31":b.length===7?b+"-31":b):"9999"}
+function years(a,b){const s=new Date(full(a)||a),e=b?new Date(full(b)||b):today;const y=(e-s)/31557600000;return isFinite(y)?y:null}
+const ZOD=["염소자리",[1,20],"물병자리",[2,19],"물고기자리",[3,21],"양자리",[4,20],"황소자리",[5,21],"쌍둥이자리",[6,22],"게자리",[7,23],"사자자리",[8,23],"처녀자리",[9,23],"천칭자리",[10,24],"전갈자리",[11,23],"사수자리",[12,25],"염소자리"];
+function star(b){if(!isFull(b))return null;const m=+b.slice(5,7),d=+b.slice(8,10);let i=0;for(let k=1;k<ZOD.length;k+=2){const [mm,dd]=ZOD[k];if(m>mm||(m===mm&&d>=dd))i=k+1}return ZOD[i]}
+const TTI="원숭이,닭,개,돼지,쥐,소,호랑이,토끼,용,뱀,말,양".split(",");
+const tti=b=>b?TTI[(+b.slice(0,4))%12]+"띠":null;
+const dotCls=g=>g.st==="활동"?"":g.st==="중단"?"pause":g.st==="해체"?"off":"unk";
+const stLabel=g=>({활동:"활동 중",중단:"활동 중단",해체:"해체·활동 종료"}[g.st]||"상태 미확인");
+function sorted(arr){const a=[...arr];return sortBy==="age"?a.sort((x,y)=>bk(x[2]).localeCompare(bk(y[2]))||ko.compare(x[0],y[0])):sortBy==="name"?a.sort((x,y)=>ko.compare(x[0],y[0])):a}
+const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+const namu=n=>"https://namu.wiki/w/"+encodeURIComponent(n);
+
+function renderList(){
+  const q=$("#q").value.trim().toLowerCase(),od=$("#onlyDetail").checked;
+  const hit=g=>(!od||!g.basic)&&(!q||[g.ko,g.sk,g.en,...(g.al||[]),...(g.m||[]).map(x=>x[0]+" "+x[1]),...(g.f||[]).map(x=>x[0]+" "+x[1])].join(" ").toLowerCase().includes(q));
+  let html="",n=0;
+  for(const k of [0,1,2,3,4,5]){
+    const gs=G.filter(g=>g.gen===k&&hit(g)).sort((a,b)=>ko.compare(a.sk,b.sk));
+    if(!gs.length)continue;n+=gs.length;
+    const open=!!q||!collapsed.has(k);
+    html+=`<button class="gen" data-gen="${k}" aria-expanded="${open}"><b><span class="ar">▾</span>${GEN[k][0]}</b><span>${GEN[k][1]} · ${gs.length}팀</span></button>`;
+    if(!open)continue;
+    html+=gs.map(g=>{const mm=q&&!g.basic&&![g.ko,g.sk,g.en,...(g.al||[])].join(" ").toLowerCase().includes(q)?[...g.m,...g.f].filter(x=>(x[0]+" "+x[1]).toLowerCase().includes(q)).map(x=>x[0]).join(", "):"";
+      return `<button class="item${g.basic?" basic":""}${cur&&cur.id===g.id?" on":""}" data-id="${g.id}" title="${esc(stLabel(g))}"><span class="dot ${dotCls(g)}"></span><b>${esc(g.ko)}</b>${mm?`<small>· ${esc(mm)}</small>`:""}<i>${esc(g.debut.slice(0,4))}</i></button>`}).join("");
+  }
+  $("#list").innerHTML=html||`<div class="empty">'${esc(q)}'에 맞는 그룹이나 멤버가 없습니다.</div>`;
+  $("#count").textContent=`${q||od?"표시 ":"전체 "}${n}팀 · 상세 ${D.length}팀`;
+}
+
+function memBtn(x,i,former){
+  const a=age(x[2]);
+  const line1=x[2]?`${yy(x[2])}${a!=null?` · 만 ${a}세`:""}`:"생년월일 미확인";
+  const line2=former?`${x[7]?yy(x[7])+" 탈퇴":"탈퇴"}${x[8]?" · "+x[8]:""}`:(x[4]||"포지션 미확인");
+  const pic=getPic(cur,x);
+  return `<button class="mem${former?" former":""}" data-i="${i}" data-f="${former?1:0}">${pic?`<img class="av" alt="" src="${pic}">`:""}<b>${esc(x[0])}</b><span class="d">${esc(line1)}</span><small>${esc(line2)}${x[3]&&x[3]!=="대한민국"?" · "+esc(x[3]):""}</small></button>`}
+
+function renderBasic(g){
+  $("#poster").innerHTML=`<div class="top"><span>출처: 나무위키 '걸그룹/목록'</span><span>${GEN[g.gen][0]} 걸그룹</span></div>
+  <h1 class="title">${esc(g.ko)}</h1>
+  <div class="grid"><div class="box"><span class="lab">기본 정보</span><table>
+    <tr><th>그룹명</th><td>${esc(g.ko)}</td></tr><tr><th>데뷔 연도</th><td>${esc(g.debut)}년</td></tr>
+    <tr><th>세대</th><td>${GEN[g.gen][0]} (${GEN[g.gen][1]})</td></tr><tr><th>상태</th><td>${g.st==="해체"?"해체 (나무위키 해체 표시)":"나무위키 목록상 해체 표시 없음"}</td></tr></table></div>
+  <div class="box"><span class="lab red">상세 프로필 미수록</span><p class="basicmsg">이 그룹은 나무위키 목록에서 이름과 데뷔 연도만 가져왔습니다. 멤버·인기곡 등 자세한 내용은 아래 링크에서 확인할 수 있습니다.</p>
+  <div class="links"><a href="${namu(g.ko)}" target="_blank" rel="noopener">나무위키 ↗</a><a href="${yt(g.ko+" 걸그룹")}" target="_blank" rel="noopener">유튜브 ↗</a></div></div></div>`;
+}
+
+function render(g){
+  cur=g;if(collapsed.has(g.gen)){collapsed.delete(g.gen);saveCol()}renderList();
+  if(location.hash!=="#"+g.id)history.replaceState(null,"","#"+g.id);
+  if(g.basic)return renderBasic(g);
+  const ms=sorted(g.m),fs=sorted(g.f);g._m=ms;g._f=fs;
+  const cols=g.m.length<=4?2:g.m.length<=6?3:4;
+  const tiles=g.m.map((x,i)=>{const pic=getPic(g,x);return `<button class="tile${pic?" has":""}" data-i="${ms.indexOf(x)}" data-f="0" data-c="${esc(x[0][0])}" style="background:${HUES[i%HUES.length]}${pic?` url(${pic})`:""}"><b>${esc(x[0])}</b><small>${esc((x[4]||"멤버").split(",")[0])}</small></button>`}).join("");
+  const songs=g.songs.map((s,i)=>`<li><span class="n">${i===0?"♛":i+1}</span><span class="t">${esc(s[0])}${s[1]?`<small>${esc(s[1])}</small>`:""}</span><a class="mv" href="${yt(g.en+" "+s[0]+" official MV")}" target="_blank" rel="noopener" aria-label="${esc(s[0])} 뮤직비디오 유튜브에서 보기">▶ MV</a></li>`).join("");
+  const span=years(g.debut,g.end&&/^\d{4}/.test(g.end)?g.end:null);
+  const endRow=g.end?`<tr><th>${esc(g.endT||"활동 종료")}</th><td>${esc(yy(g.end))}</td></tr>`:"";
+  const right=g.yt?`<div class="box"><span class="lab">유튜브 구독자</span><div class="stat">${g.yt.map(y=>`<div>${esc(y[0])}</div><div class="v">${esc(y[1])} 명</div>`).join("")}</div><div class="links" style="margin-top:10px"><a href="${namu(g.ko+"(아이돌)")}" target="_blank" rel="noopener">나무위키 ↗</a></div></div>`
+   :`<div class="box"><span class="lab">팬덤 · 바로가기</span><table><tr><th>팬덤명</th><td>${esc(g.fan||"미확인")}</td></tr><tr><th>현재 상태</th><td>${esc(g.stx||stLabel(g))}</td></tr></table><div class="links" style="margin-top:10px"><a href="${namu(g.ko)}" target="_blank" rel="noopener">나무위키 ↗</a><a href="${yt(g.en+" official")}" target="_blank" rel="noopener">유튜브 ↗</a></div></div>`;
+  $("#poster").innerHTML=`
+  <div class="top"><span>출처: 나무위키·언론 보도</span><span>${GEN[g.gen][0]} 걸그룹 · ${esc(g.en)}</span></div>
+  <h1 class="title">${esc(g.ko)} ${g.st==="해체"?"그룹 아카이브":g.st==="중단"?"활동 기록":"그룹 프로필"}</h1>
+  <div class="hero">
+    <div class="photo" style="grid-template-columns:repeat(${Math.min(cols,g.m.length)},minmax(0,1fr))" aria-label="멤버 타일">${tiles}</div>
+    <div class="head"><h2>${esc(g.ko)}(${esc(g.en)})</h2><span class="tag ${dotCls(g)}">${GEN[g.gen][0]} · ${stLabel(g)}</span>
+      <div class="big"><small>데뷔일</small>${esc(yy(g.debut))}</div>
+      ${g.end?`<div class="big" style="color:#555"><small>${esc(g.endT||"활동 종료")}</small>${esc(yy(g.end))}</div>`:""}
+      <p>${esc(g.ag)}</p></div>
+  </div>
+  <div class="grid">
+    <div class="box"><span class="lab">그룹 프로필</span><table>
+      <tr><th>그룹명</th><td>${esc(g.ko)} (${esc(g.en)})</td></tr>
+      <tr><th>멤버</th><td>${g.m.map(x=>esc(x[0])).join(" · ")} (${g.m.length}인)</td></tr>
+      <tr><th>데뷔일</th><td>${esc(yy(g.debut))}</td></tr>
+      <tr><th>데뷔곡</th><td>${esc(g.dsong||"미확인")}</td></tr>
+      ${endRow}
+      <tr><th>활동 기간</th><td>${span!=null?`약 ${Math.floor(span)}년${g.end?"":" (활동 중)"}`:"-"}</td></tr>
+      <tr><th>소속사</th><td>${esc(g.ag)}</td></tr>
+      <tr><th>멤버 변동</th><td>${g.f.length?`탈퇴 ${g.f.length}명 (${g.f.map(x=>esc(x[0])).join(", ")})`:"없음"}</td></tr>
+      <tr><th>한줄 소개</th><td>${esc(g.intro)}</td></tr></table></div>
+    ${right}
+    <div class="box full"><span class="lab">인기곡 ${g.songs.length}</span><ul class="songs">${songs}</ul></div>
+    <div class="box full"><span class="lab">주요 성과</span>${g.stats?`<div class="stat" style="margin-bottom:8px">${g.stats.map(s=>`<div>${esc(s[0])}</div><div class="v">${esc(s[1])}</div>`).join("")}</div>`:""}<ul class="ach">${g.ach.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></div>
+    ${g.brands?`<div class="box full"><span class="lab">광고·협업 브랜드</span><div class="brands">${g.brands.map(b=>`<div>${esc(b)}</div>`).join("")}</div><p class="note">${esc(g.brandNote)}</p></div>`:""}
+    <div class="box full"><div class="mhead"><span class="lab">현재 멤버 ${g.m.length}명</span><div class="seg" role="group" aria-label="정렬"><button data-s="age" class="${sortBy==="age"?"on":""}">나이순</button><button data-s="name" class="${sortBy==="name"?"on":""}">가나다순</button><button data-s="orig" class="${sortBy==="orig"?"on":""}">공식 순서</button></div></div>
+      <div class="bulk"><label class="pbtn">사진 한 번에 등록<input type="file" accept="image/*" multiple id="bulkfile"></label><span class="bulkmsg" id="bulkmsg">파일 이름에 멤버 이름을 넣으면 자동으로 짝지어집니다 (예: 나연.jpg, ${esc(g.ko)}_${esc(g.m[0][0])}.png)</span></div>
+      <div class="members">${ms.map((x,i)=>memBtn(x,i,false)).join("")}</div><p class="note">멤버를 누르면 개인 프로필이 열리고, 프로필에서 사진을 추가할 수 있습니다.</p></div>
+    <div class="box full"><span class="lab red">탈퇴 멤버 ${fs.length}명</span>${fs.length?`<div class="members">${fs.map((x,i)=>memBtn(x,i,true)).join("")}</div>`:`<p class="note" style="margin:0">탈퇴 멤버가 없습니다.</p>`}${g.src?`<p class="note">${esc(g.src)}</p>`:""}</div>
+  </div>`;
+}
+
+function openMem(x,former){
+  openX=x;openF=former;const pic=getPic(cur,x);
+  const a=age(x[2]);
+  const debutAge=age(x[2],new Date(full(cur.debut)||cur.debut));
+  const order=[...cur.m].filter(m=>m[2]).sort((p,q)=>bk(p[2]).localeCompare(bk(q[2])));
+  const rank=!former&&x[2]?order.indexOf(x)+1:0;
+  const tenure=former&&x[7]?years(cur.debut,full(x[7])||x[7]):null;
+  $("#dn").textContent=x[0];
+  $("#dsub").textContent=`${cur.ko} (${cur.en}) · ${GEN[cur.gen][0]}${former?" · 전 멤버":""}`;
+  const rows=[["본명",x[1]||"미확인"],["생년월일",x[2]?yy(x[2]):"미확인"],["별자리",star(x[2])||"-"],["띠",tti(x[2])?tti(x[2])+" (출생 연도 기준)":"-"],["국적",x[3]||"미확인"],["출생지",x[5]||"미확인"],["포지션",x[4]||"미확인"],["개인 활동",x[6]||"-"],["그룹 데뷔",yy(cur.debut)]];
+  if(former)rows.push(["탈퇴일",x[7]?yy(x[7]):"미확인"],["탈퇴 사유",x[8]||"-"]);
+  else if(rank)rows.push(["그룹 내 나이",`${rank}번째 / ${cur.m.length}명 ${rank===1?"(맏언니)":rank===order.length?"(막내)":""}`]);
+  $("#dbody").innerHTML=`${former?'<span class="left">탈퇴 멤버</span>':""}
+   <div class="pic"><div class="ph" style="${pic?`background-image:url(${pic})`:""}">${pic?"":esc(x[0][0])}</div><div class="btns"><label class="pbtn">${pic?"사진 바꾸기":"사진 추가"}<input type="file" accept="image/*" id="pfile"></label>${pic?'<button class="pbtn ghost" id="pdel">사진 삭제</button>':""}<small id="pmsg" style="color:#555">이미지를 여기로 끌어다 놓아도 됩니다. 이 브라우저에만 저장됩니다.</small></div></div>
+   <div class="kpis"><div><b>${a!=null?"만 "+a+"세":"-"}</b><span>현재 나이</span></div><div><b>${debutAge!=null?"만 "+debutAge+"세":"-"}</b><span>데뷔 당시</span></div><div><b>${former?(tenure!=null?"약 "+tenure.toFixed(1)+"년":"-"):(years(cur.debut,cur.end&&/^\d{4}/.test(cur.end)?cur.end:null)??0).toFixed(1)+"년"}</b><span>${former?"재적 기간":"그룹 활동"}</span></div></div>
+   <table>${rows.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join("")}</table>
+   <div class="links" style="margin-top:12px"><a href="${namu(x[0]+"("+cur.ko+")")}" target="_blank" rel="noopener">나무위키 ↗</a><a href="${yt(cur.en+" "+x[0]+" 직캠")}" target="_blank" rel="noopener">직캠 영상 ↗</a><a href="https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=${encodeURIComponent(cur.en+" "+x[0])}" target="_blank" rel="noopener">위키미디어 커먼즈 (자유 라이선스) ↗</a><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(cur.ko+" "+x[0]+" 프로필 사진")}" target="_blank" rel="noopener">구글 이미지 ↗</a></div>`;
+  $("#dlg").showModal();
+}
+
+$("#list").addEventListener("click",e=>{const h=e.target.closest(".gen");if(h){const k=+h.dataset.gen;collapsed.has(k)?collapsed.delete(k):collapsed.add(k);saveCol();renderList();return}});
+$("#openAll").addEventListener("click",()=>{collapsed.clear();saveCol();renderList()});
+$("#closeAll").addEventListener("click",()=>{collapsed=new Set([0,1,2,3,4,5]);saveCol();renderList()});
+async function bulk(files){
+  const all=[...cur.m.map(x=>[x,0]),...cur.f.map(x=>[x,1])];let ok=0;const miss=[];
+  for(const f of files){
+    const n=nk(f.name);
+    const hit=all.filter(([x])=>[x[0],x[1]].filter(Boolean).some(v=>n.includes(nk(v)))).sort((a,b)=>nk(b[0][0]).length-nk(a[0][0]).length)[0];
+    if(!hit||!/^image\//.test(f.type)){miss.push(f.name);continue}
+    try{if(setPic(cur,hit[0],await shrink(f)))ok++;else miss.push(f.name+" (저장 공간 부족)")}catch(e){miss.push(f.name)}
+  }
+  render(cur);
+  $("#bulkmsg").textContent=`${ok}장 등록${miss.length?` · 이름을 찾지 못한 파일: ${miss.join(", ")}`:""}`;
+}
+$("#poster").addEventListener("change",e=>{if(e.target.id==="bulkfile")bulk([...e.target.files])});
+$("#list").addEventListener("click",e=>{const b=e.target.closest(".item");if(b){render(G.find(g=>g.id===b.dataset.id));if(innerWidth<=860)$("#poster").scrollIntoView({behavior:"smooth"})}});
+$("#poster").addEventListener("click",e=>{
+  const s=e.target.closest("[data-s]");if(s){sortBy=s.dataset.s;render(cur);return}
+  const m=e.target.closest("[data-i]");if(m){const f=m.dataset.f==="1";openMem((f?cur._f:cur._m)[+m.dataset.i],f)}
+});
+$("#q").addEventListener("input",()=>{renderList();const f=$("#list .item");if($("#q").value.trim()&&f&&!$("#list .item.on"))render(G.find(g=>g.id===f.dataset.id))});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){const f=$("#list .item");if(f)render(G.find(g=>g.id===f.dataset.id))}});
+$("#onlyDetail").addEventListener("change",renderList);
+$("#dx").addEventListener("click",()=>$("#dlg").close());
+$("#dlg").addEventListener("change",e=>{if(e.target.id==="pfile")savePic(e.target.files[0])});
+$("#dlg").addEventListener("click",e=>{if(e.target.id==="pdel"){setPic(cur,openX,null);render(cur);openMem(openX,openF)}});
+$("#dlg").addEventListener("dragover",e=>{e.preventDefault();$("#dlg").classList.add("drop")});
+$("#dlg").addEventListener("dragleave",()=>$("#dlg").classList.remove("drop"));
+$("#dlg").addEventListener("drop",e=>{e.preventDefault();$("#dlg").classList.remove("drop");savePic(e.dataTransfer.files[0])});
+$("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")$("#dlg").close()});
+function fromHash(){const id=location.hash.slice(1).replace(/^g-/,"");render(G.find(g=>g.id===id)||G.find(g=>g.id==="rescene"))}
+addEventListener("hashchange",fromHash);
+fromHash();
+}
+</script>
+<script>
+/* PWA: 오프라인 캐시용 서비스워커 (http/https에서만 등록, Electron file:// 에서는 건너뜀) */
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+  addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+}
+</script>
+</body>
+</html>

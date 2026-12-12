@@ -1,0 +1,54 @@
+{
+  "name": "girlgroup-archive",
+  "productName": "K-POP 걸그룹 아카이브",
+  "version": "1.0.0",
+  "description": "K-POP 걸그룹 아카이브 (데스크톱 앱 + PWA)",
+  "main": "electron/main.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "girlgroup-archive",
+  "scripts": {
+    "manifest": "node scripts/gen-manifest.mjs",
+    "check": "node scripts/check.mjs",
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --publish never",
+    "dist:mac": "electron-builder --mac dmg --publish never",
+    "dist:linux": "electron-builder --linux AppImage --publish never",
+    "smoke": "electron scripts/smoke-electron.js"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "app.girlgroup.archive",
+    "productName": "K-POP 걸그룹 아카이브",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**",
+      "src/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.entertainment",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Audio",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "artifactName": "girlgroup-archive-${version}-${os}-${arch}.${ext}"
+  }
+}

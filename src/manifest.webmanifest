@@ -1,0 +1,16 @@
+{
+  "name": "K-POP 걸그룹 아카이브",
+  "short_name": "걸그룹 아카이브",
+  "description": "나무위키 걸그룹 목록 전체를 세대별로 모은 아카이브",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ecebe7",
+  "theme_color": "#e0262e",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

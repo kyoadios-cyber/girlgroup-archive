@@ -1,7 +1,7 @@
 {
   "name": "girlgroup-archive",
   "productName": "K-POP 걸그룹 아카이브",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "K-POP 걸그룹 아카이브 (데스크톱 앱 + PWA)",
   "main": "electron/main.js",
   "private": true,

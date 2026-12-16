@@ -2,20 +2,30 @@ name: 데스크톱 앱 빌드 (Electron)
 on:
   push:
     tags: ["v*"]
+    branches: [main]
+    paths: ["package.json", ".github/workflows/release.yml"]
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
+      - uses: actions/checkout@v4
+      - name: 릴리스 태그 정하기 (태그 푸시면 그 이름, 아니면 package.json 버전)
+        id: tag
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then TAG="${GITHUB_REF_NAME}"; else TAG="v$(node -p "require('./package.json').version")"; fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
       - name: 릴리스 만들기
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes "서명되지 않은 빌드입니다. 처음 실행 시 운영체제 경고가 나타날 수 있습니다."
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --notes "서명되지 않은 빌드입니다. 처음 실행 시 운영체제 경고가 나타날 수 있습니다."
   build:
     needs: release
     strategy:
@@ -43,8 +53,9 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
         run: |
           shopt -s nullglob
           files=(dist/*.exe dist/*.dmg)
           if [ ${#files[@]} -eq 0 ]; then echo "업로드할 설치 파일이 없습니다"; exit 1; fi
-          gh release upload "${GITHUB_REF_NAME}" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"

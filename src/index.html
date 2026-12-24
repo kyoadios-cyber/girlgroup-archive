@@ -186,6 +186,18 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .atb .go a{display:inline-block;margin-right:4px}
 .cbadge{display:inline-block;background:#1a56c4;color:#fff;font-size:11px;font-weight:700;padding:0 6px;margin-left:6px}
 @media(max-width:640px){.atb{min-width:560px}}
+/* Rev.6: 버튼 사각 라운드, 소속 이력, 담은 곡, 백업 */
+button,.pbtn,.mv,.chk,.tag{border-radius:6px}
+.seg{border-radius:6px;overflow:hidden}
+.hchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.hchip{border:1.5px solid #111;background:#fff;color:#111;min-height:32px;padding:0 10px;font-size:13px;font-weight:700;cursor:pointer}.hchip.cur{background:var(--red);border-color:var(--red);color:#fff}.hchip.old{background:#fff4de;border-color:#e0b25a;color:#7a4f00}.hchip.here{outline:2px solid #111;outline-offset:1px}
+.tl{border-left:3px solid #111;margin:6px 0 0 6px;padding-left:14px}.st{position:relative;margin-bottom:14px}.st:before{content:"";position:absolute;left:-22px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid #fff}.st.old:before{background:#e0a21b}
+.st b{font-size:15px}.st small{display:block;color:#555}.st .tg{font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;background:var(--red);color:#fff}.st.old .tg{background:#fff4de;color:#7a4f00}
+.st details{margin-top:6px;border:1.5px solid #111;border-radius:6px}.st summary{cursor:pointer;padding:7px 10px;font-size:13px;font-weight:700;min-height:36px}.st .al{list-style:none;margin:0;padding:0 10px 8px}.st .al li{display:flex;gap:8px;padding:3px 0;border-top:1px solid #ddd;font-size:13px}.st .al .d{width:78px;color:#555;flex:none}.st .al .k{margin-left:auto;font-size:11px;color:#555;white-space:nowrap}
+.dnav{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.dnav button{border:2px solid #111;background:#fff;color:#111;min-height:40px;padding:0 12px;font-weight:700;cursor:pointer}
+.mv.add{border:0;cursor:pointer;background:#2f4fd8}.mv.add:hover{background:#111}.mv.add.on{background:#0d8f6f}
+.stale{color:var(--pause);font-weight:900;margin-right:2px}
+.trow{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #ddd;font-size:14px}.trow:first-child{border-top:0}.trow span{flex:1;min-width:0}.trow small{color:#555;display:block}
+.hb{color:#7a4f00;font-weight:700}
 </style>
 </head>
 <body>
@@ -194,18 +206,21 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
     <div class="brand">K-POP 걸그룹 아카이브<small>나무위키 걸그룹 목록 전체 · 세대별 가나다순</small></div>
     <div class="search"><input id="q" type="search" placeholder="그룹·멤버 이름 검색 (예: 윈터, IVE)" aria-label="검색" autocomplete="off"></div>
     <div class="opts"><span id="count"></span><label><input type="checkbox" id="onlyDetail"> 상세 프로필만</label></div>
-    <div class="sfil" id="sfil" role="group" aria-label="상태 필터"><button data-st="all" class="on">전체</button><button data-st="활동">활동</button><button data-st="중단">중단</button><button data-st="해체">해체</button><button data-st="fav">★ 즐겨찾기</button></div>
-    <div class="gtools"><button id="openAll">모두 펼치기</button><button id="closeAll">모두 접기</button><button id="histBtn">이력 Rev.4</button></div>
+    <div class="sfil" id="sfil" role="group" aria-label="상태 필터"><button data-st="all" class="on">전체</button><button data-st="활동">활동</button><button data-st="중단">중단</button><button data-st="해체">해체</button><button data-st="fav">★ 즐겨찾기</button><button data-st="stale">재확인 필요</button></div>
+    <div class="gtools"><button id="openAll">모두 펼치기</button><button id="closeAll">모두 접기</button><button id="histBtn">이력 Rev.6</button></div>
+    <div class="gtools"><button id="trayBtn">♫ 담은 곡 <span id="trayN">0</span></button><button id="bakBtn">내 데이터 백업</button></div>
     <div class="legend" aria-label="상태 범례"><span><i class="dot"></i>활동</span><span><i class="dot pause"></i>중단</span><span><i class="dot off"></i>해체</span><span><i class="dot unk"></i>미확인</span></div>
     <nav class="list" id="list" aria-label="걸그룹 목록"></nav>
   </aside>
   <main>
     <article class="poster" id="poster" aria-live="polite"></article>
-    <p class="foot">자료: 나무위키 '걸그룹/목록'과 언론 보도·위키백과 종합 (Rev.5 · 2026-12-12 기준, 그룹별 최종 확인일은 프로필 표 참고). 날짜는 YY-MM-DD, 연·월까지만 확인된 항목은 그 범위로 적었습니다. 포지션은 나무위키 표기를 요약했습니다. 'MV' 버튼은 유튜브, 'Music' 버튼은 유튜브 뮤직 검색 결과로 연결됩니다. 앨범 목록은 뮤직브레인즈(공개 음반 DB, CC0) 자료를 자동 분류한 것입니다. 멤버 기본 사진은 위키미디어 커먼즈의 자유 라이선스(CC) 자료이며, 작성자와 라이선스는 멤버 프로필에 표시됩니다.</p>
+    <p class="foot">자료: 나무위키 '걸그룹/목록'과 언론 보도·위키백과 종합 (Rev.6 · 2026-12-24 기준, 그룹별 최종 확인일은 프로필 표 참고). 날짜는 YY-MM-DD, 연·월까지만 확인된 항목은 그 범위로 적었습니다. 포지션은 나무위키 표기를 요약했습니다. 'MV' 버튼은 유튜브, 'Music' 버튼은 유튜브 뮤직 검색 결과로 연결됩니다. 앨범 목록은 뮤직브레인즈(공개 음반 DB, CC0) 자료를 자동 분류한 것입니다. 멤버 기본 사진은 위키미디어 커먼즈의 자유 라이선스(CC) 자료이며, 작성자와 라이선스는 멤버 프로필에 표시됩니다.</p>
   </main>
 </div>
 <dialog id="dlg" aria-labelledby="dn"><div class="dh"><h3 id="dn"></h3><p id="dsub"></p><button class="x" id="dx" aria-label="닫기">×</button></div><div class="db" id="dbody"></div></dialog>
-<dialog id="hdlg" aria-labelledby="hn"><div class="dh"><h3 id="hn">변경 이력</h3><p>현재 판 Rev.5 · 2026-12-12</p><button class="x" id="hx" aria-label="닫기">×</button></div><div class="db"><div class="rev"><div><b>Rev.5 · 2026-12-12</b><br>· 앨범 표를 나무위키 음반 문서 기준으로 보강(44팀): 정식 앨범명, 정규·미니·싱글 N집, 타이틀곡, 국내/일본/영어 구분. 발매일은 뮤직브레인즈와 맞춰 채움</div><div><b>Rev.4 · 2026-12-12</b><br>· 앨범 표 추가(국내/국외, 정규·미니·싱글 N집, 발매일, 종류 필터, 정렬), 곡마다 유튜브 뮤직 검색 버튼<br>· 레이아웃 정리: 멤버 사진 타일 3:4, 멤버 카드에 원형 사진, 멤버를 인기곡보다 위로, 사이드바 버튼 한 줄<br>· 앨범 자료는 뮤직브레인즈 기반 자동 분류이며 타이틀곡은 싱글만 채움, 나머지는 확인 중</div><div><b>Rev.3 · 2026-12-12</b><br>· 멤버 기본 사진 추가: 위키미디어 커먼즈 자유 라이선스(CC) 사진, 55팀 332명. 얼굴 중심으로 자르고 축소한 사본이며 작성자·라이선스·원본 링크를 프로필에 표시<br>· 직접 올린 사진(이 브라우저에만 저장)이 있으면 그것을 먼저 보여 줌<br>· 사진이 없는 멤버는 이니셜 타일로 둠</div><div><b>Rev.2 · 2026-12-12</b><br>· 상태 필터, ★ 즐겨찾기(이 브라우저에만 저장), 그룹별 최종 확인일 추가<br>· 최신화: 뉴진스(2026-12-08 어도어 발표), 아이오아이 10주년 EP, 케플러 6인 EP, 에버글로우 소속사·EP, 프로미스나인 정규 2집<br>· 상세 프로필 신규 9팀: 우주소녀, 이달의 소녀, 브레이브걸스, 피프티피프티, 비비지, 트리플에스, 라붐, 애프터스쿨, 에스투잇<br>· 공식 계정 아이콘(유튜브·인스타·X 등, 위키데이터 기준): 그룹 약 60팀, 멤버 약 300명, 모호한 계정은 비움<br>· 신규 프로필의 본명·생년월일은 확인된 출처가 없어 '미확인'으로 비워 둠</div><div><b>Rev.1 · ~2026-11</b><br>나무위키 걸그룹 목록 전체 + 상세 프로필 약 55팀, 멤버 개인 프로필, 사진 등록</div></div></div></dialog>
+<dialog id="tdlg" aria-labelledby="tn"><div class="dh"><h3 id="tn">담은 곡</h3><p>이 브라우저에만 저장됩니다. 곡을 누르면 유튜브 뮤직 검색이 열리고, 거기서 곡 메뉴의 '재생목록에 저장'으로 담을 수 있습니다.</p><button class="x" id="tx" aria-label="닫기">×</button></div><div class="db" id="tbody"></div></dialog>
+<dialog id="bdlg" aria-labelledby="bn"><div class="dh"><h3 id="bn">내 데이터 백업</h3><p>올린 사진·즐겨찾기·담은 곡을 파일 하나로 저장하고, 다른 기기에서 불러옵니다.</p><button class="x" id="bx" aria-label="닫기">×</button></div><div class="db"><div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="pbtn" id="bexp">백업 파일 저장</button><label class="pbtn ghost">백업 파일 불러오기<input type="file" accept="application/json,.json" id="bimp"></label></div><p class="note" id="bmsg" style="margin-top:10px">불러오면 같은 항목은 덮어씁니다. 파일은 이 아카이브가 만든 것만 읽습니다.</p></div></dialog>
+<dialog id="hdlg" aria-labelledby="hn"><div class="dh"><h3 id="hn">변경 이력</h3><p>현재 판 Rev.6 · 2026-12-24</p><button class="x" id="hx" aria-label="닫기">×</button></div><div class="db"><div class="rev"><div><b>Rev.6 · 2026-12-24</b><br>· 멤버 카드에 전 그룹 이력 병합: 본명·생년월일이 같은 사람의 소속 이력 타임라인과 재적 시기 앨범(그룹 데뷔일~탈퇴·해체 기준 추정), 이력 칩으로 그룹 이동<br>· 그룹 페이지 멤버에 현/전 소속 표시, 검색에서 같은 사람의 다른 그룹 표시<br>· 멤버 카드에서 이전/다음 멤버로 넘겨 보기(좌우 방향키)<br>· 인기곡·앨범에 ＋ 담기 버튼(유튜브 뮤직 검색을 바로 열고 '담은 곡' 목록에 저장)<br>· 상태 필터에 '재확인 필요', 확인일 경과 일수 표시<br>· 내 데이터(올린 사진·즐겨찾기·담은 곡) 백업/복원 파일<br>· 모든 버튼을 사각 라운드로 통일</div><div><b>Rev.5 · 2026-12-12</b><br>· 앨범 표를 나무위키 음반 문서 기준으로 보강(44팀): 정식 앨범명, 정규·미니·싱글 N집, 타이틀곡, 국내/일본/영어 구분. 발매일은 뮤직브레인즈와 맞춰 채움</div><div><b>Rev.4 · 2026-12-12</b><br>· 앨범 표 추가(국내/국외, 정규·미니·싱글 N집, 발매일, 종류 필터, 정렬), 곡마다 유튜브 뮤직 검색 버튼<br>· 레이아웃 정리: 멤버 사진 타일 3:4, 멤버 카드에 원형 사진, 멤버를 인기곡보다 위로, 사이드바 버튼 한 줄<br>· 앨범 자료는 뮤직브레인즈 기반 자동 분류이며 타이틀곡은 싱글만 채움, 나머지는 확인 중</div><div><b>Rev.3 · 2026-12-12</b><br>· 멤버 기본 사진 추가: 위키미디어 커먼즈 자유 라이선스(CC) 사진, 55팀 332명. 얼굴 중심으로 자르고 축소한 사본이며 작성자·라이선스·원본 링크를 프로필에 표시<br>· 직접 올린 사진(이 브라우저에만 저장)이 있으면 그것을 먼저 보여 줌<br>· 사진이 없는 멤버는 이니셜 타일로 둠</div><div><b>Rev.2 · 2026-12-12</b><br>· 상태 필터, ★ 즐겨찾기(이 브라우저에만 저장), 그룹별 최종 확인일 추가<br>· 최신화: 뉴진스(2026-12-08 어도어 발표), 아이오아이 10주년 EP, 케플러 6인 EP, 에버글로우 소속사·EP, 프로미스나인 정규 2집<br>· 상세 프로필 신규 9팀: 우주소녀, 이달의 소녀, 브레이브걸스, 피프티피프티, 비비지, 트리플에스, 라붐, 애프터스쿨, 에스투잇<br>· 공식 계정 아이콘(유튜브·인스타·X 등, 위키데이터 기준): 그룹 약 60팀, 멤버 약 300명, 모호한 계정은 비움<br>· 신규 프로필의 본명·생년월일은 확인된 출처가 없어 '미확인'으로 비워 둠</div><div><b>Rev.1 · ~2026-11</b><br>나무위키 걸그룹 목록 전체 + 상세 프로필 약 55팀, 멤버 개인 프로필, 사진 등록</div></div></div></dialog>
 <script src="data.js"></script>
 <script src="social.js"></script>
 <script src="photos.js"></script>
@@ -232,8 +247,10 @@ const SOC_HOST={yt:/^(www\.)?youtube\.com$/,ig:/^(www\.)?instagram\.com$/,x:/^(w
 function socRow(key,obj){const s=obj||(window.GG_SOCIAL||{})[key];if(!s)return"";let h="";for(const k of Object.keys(SOC_ICON)){const u=s[k];if(!u)continue;let p;try{p=new URL(u)}catch(e){continue}if(p.protocol!=="https:"||!SOC_HOST[k].test(p.hostname))continue;h+=`<a href="${esc(p.href)}" target="_blank" rel="noopener noreferrer" title="${SOC_LABEL[k]}" aria-label="${esc(key.split(":").pop())} ${SOC_LABEL[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">${SOC_ICON[k]}</svg></a>`}return h?`<span class="soc">${h}</span>`:""}
 let cur=null,sortBy="age",openX=null,openF=false,stF="all";
 let favs;try{const v=JSON.parse(localStorage.getItem("ggfav"));favs=new Set(Array.isArray(v)?v:[])}catch(e){favs=new Set()}
-const okSt=g=>stF==="all"||(stF==="fav"?favs.has(g.id):g.st===stF);
-function chkHtml(g){const c=g.chk||"2026-11";const d=new Date(c.length===7?c+"-30":c);const old=(today-d)/864e5>90;return `<span class="chk${old?" old":""}">${esc(c)}${g.chk?"":" (Rev.1 기준)"}${old?" · 재확인 필요":""}</span>${g.chkSrc?`<br><small>${esc(g.chkSrc)}</small>`:""}`}
+const okSt=g=>stF==="all"||(stF==="fav"?favs.has(g.id):stF==="stale"?isOld(g):g.st===stF);
+const chkDays=g=>{const c=g.chk||"2026-11";const d=new Date(c.length===7?c+"-30":c);return Math.max(0,Math.floor((today-d)/864e5))};
+const isOld=g=>!g.basic&&chkDays(g)>90;
+function chkHtml(g){const c=g.chk||"2026-11";const old=isOld(g);return `<span class="chk${old?" old":""}">${esc(c)}${g.chk?"":" (Rev.1 기준)"} · ${chkDays(g)}일 전${old?" · 재확인 필요":""}</span>${g.chkSrc?`<br><small>${esc(g.chkSrc)}</small>`:""}`}
 let collapsed;try{const v=JSON.parse(localStorage.getItem("ggcollapsed"));collapsed=new Set(Array.isArray(v)?v:[0,1,2,3])}catch(e){collapsed=new Set([0,1,2,3])}
 const saveCol=()=>{try{localStorage.setItem("ggcollapsed",JSON.stringify([...collapsed]))}catch(e){}};
 const nk=s=>String(s).toLowerCase().replace(/\.[a-z0-9]+$/,"").replace(/[^0-9a-z가-힣]/g,"");
@@ -278,19 +295,42 @@ function renderList(){
     const open=!!q||!collapsed.has(k);
     html+=`<button class="gen" data-gen="${k}" aria-expanded="${open}"><b><span class="ar">▾</span>${GEN[k][0]}</b><span>${GEN[k][1]} · ${gs.length}팀</span></button>`;
     if(!open)continue;
-    html+=gs.map(g=>{const mm=q&&!g.basic&&![g.ko,g.sk,g.en,...(g.al||[])].join(" ").toLowerCase().includes(q)?[...g.m,...g.f].filter(x=>(x[0]+" "+x[1]).toLowerCase().includes(q)).map(x=>x[0]).join(", "):"";
-      return `<button class="item${g.basic?" basic":""}${cur&&cur.id===g.id?" on":""}" data-id="${g.id}" title="${esc(stLabel(g))}"><span class="dot ${dotCls(g)}"></span>${favs.has(g.id)?'<span class="fav" aria-label="즐겨찾기">★</span>':""}<b>${esc(g.ko)}</b>${mm?`<small>· ${esc(mm)}</small>`:""}<i>${esc(g.debut.slice(0,4))}</i></button>`}).join("");
+    html+=gs.map(g=>{const mm=q&&!g.basic&&![g.ko,g.sk,g.en,...(g.al||[])].join(" ").toLowerCase().includes(q)?[...g.m,...g.f].filter(x=>(x[0]+" "+x[1]).toLowerCase().includes(q)).map(x=>x[0]+otherTag(g,x)).join(", "):"";
+      return `<button class="item${g.basic?" basic":""}${cur&&cur.id===g.id?" on":""}" data-id="${g.id}" title="${esc(stLabel(g))}"><span class="dot ${dotCls(g)}"></span>${favs.has(g.id)?'<span class="fav" aria-label="즐겨찾기">★</span>':""}${isOld(g)?'<span class="stale" title="재확인 필요" aria-label="재확인 필요">!</span>':""}<b>${esc(g.ko)}</b>${mm?`<small>· ${esc(mm)}</small>`:""}<i>${esc(g.debut.slice(0,4))}</i></button>`}).join("");
   }
   $("#list").innerHTML=html||`<div class="empty">${q?`'${esc(q)}'에 `:"조건에 "}맞는 그룹이나 멤버가 없습니다.</div>`;
   $("#count").textContent=`${q||od?"표시 ":"전체 "}${n}팀 · 상세 ${D.length}팀`;
 }
+
+/* 동일인 이력: 본명+생년월일(연월일)이 모두 있고 일치할 때만 같은 사람으로 봄 */
+const PPL=new Map();
+const pkey=x=>x[1]&&isFull(x[2])?x[1]+"|"+x[2]:null;
+for(const g of D)for(const f of [0,1])for(const x of (f?g.f:g.m)){const k=pkey(x);if(!k)continue;if(!PPL.has(k))PPL.set(k,[]);PPL.get(k).push({g,x,f})}
+const hist=x=>{const k=pkey(x),a=k&&PPL.get(k);return a&&a.length>1?a:null};
+const nowOf=s=>!s.f&&s.g.st!=="해체";
+const othersOf=(g,x)=>(hist(x)||[]).filter(s=>s.g!==g);
+const otherTag=(g,x)=>{const o=othersOf(g,x);return o.length?" (↔ "+o.map(s=>s.g.ko).join("·")+")":""};
+const padS=d=>d.length===4?d+"-01-01":d.length===7?d+"-01":d;
+function stint(s){const st=full(s.g.debut)||s.g.debut;const en=s.f?(s.x[7]?full(s.x[7]):null):(s.g.end&&/^\d{4}/.test(s.g.end)?full(s.g.end):null);
+  const al=((window.GG_ALBUMS||{})[s.g.id]||[]);const inn=[],und=[];
+  for(const a of al){if(!a.d||!/^\d{4}/.test(a.d)){und.push(a);continue}const d=bk(a.d);if(d>=padS(st)&&(!en||d<=bk(en)))inn.push(a)}
+  inn.sort((a,b)=>b.d.localeCompare(a.d));return{st,en,inn,und}}
+const ymd=d=>d?d.slice(0,7).replace("-","."):"";
+function histHtml(g,x){
+  const h=hist(x);if(!h)return"";
+  const rows=h.map(s=>({s,...stint(s)})).sort((a,b)=>b.st.localeCompare(a.st));
+  const chips=rows.map(r=>`<button class="hchip ${nowOf(r.s)?"cur":"old"}${r.s.g===g?" here":""}" data-go="${esc(r.s.g.id+"\t"+r.s.x[0])}">${nowOf(r.s)?"현재":"전 소속"} ${esc(r.s.g.ko)}</button>`).join("");
+  const li=a=>`<li><span class="d">${esc(a.d)}</span><span>${esc(a.t)}</span><span class="k">${esc([a.c,a.k].filter(Boolean).join(" · "))}</span></li>`;
+  const tl=rows.map(r=>`<div class="st${nowOf(r.s)?"":" old"}"><b>${esc(r.s.g.ko)}</b><span class="tg">${nowOf(r.s)?"현재":"전 소속"}</span><small>${esc(ymd(r.st))} ~ ${r.en?esc(ymd(r.en)):(r.s.g.st==="해체"?"해체":"현재")} · ${esc(r.s.x[4]||"포지션 미확인")}${r.s.f&&r.s.x[8]?" · 탈퇴 사유: "+esc(r.s.x[8]):""}</small>
+    <details${r.s.g===g?" open":""}><summary>${esc(r.s.g.ko)} 재적 시기 앨범 ${r.inn.length}장${r.und.length?` + 발매일 미상 ${r.und.length}장`:""}</summary>${r.inn.length||r.und.length?`<ul class="al">${r.inn.map(li).join("")}${r.und.map(a=>li({...a,d:"미상"})).join("")}</ul>`:'<p class="note" style="margin:6px 10px">재적 기간에 발매한 앨범 자료가 없습니다.</p>'}</details></div>`).join("");
+  return `<h3 style="margin:16px 0 8px;font-size:16px">소속 이력</h3><div class="hchips">${chips}</div><div class="tl">${tl}</div><p class="note">앨범은 멤버별 참여 기록이 없어, 그룹 데뷔일부터 탈퇴일(없으면 해체일)까지의 발매작으로 추정합니다. 중간에 합류한 멤버는 시작 시점이 데뷔일로 잡혀 실제보다 넓을 수 있습니다.</p>`}
 
 function memBtn(x,i,former){
   const a=age(x[2]);
   const line1=x[2]?`${yy(x[2])}${a!=null?` · 만 ${a}세`:""}`:"생년월일 미확인";
   const line2=former?`${x[7]?yy(x[7])+" 탈퇴":"탈퇴"}${x[8]?" · "+x[8]:""}`:(x[4]||"포지션 미확인");
   const pic=picSrc(cur,x);
-  return `<button class="mem${former?" former":""}" data-i="${i}" data-f="${former?1:0}">${pic?`<img class="av" alt="" src="${esc(pic)}">`:`<span class="av ph" aria-hidden="true">${esc(x[0][0])}</span>`}<b>${esc(x[0])}</b><span class="d">${esc(line1)}</span><small>${esc(line2)}${x[3]&&x[3]!=="대한민국"?" · "+esc(x[3]):""}</small></button>`}
+  return `<button class="mem${former?" former":""}" data-i="${i}" data-f="${former?1:0}">${pic?`<img class="av" alt="" src="${esc(pic)}">`:`<span class="av ph" aria-hidden="true">${esc(x[0][0])}</span>`}<b>${esc(x[0])}</b><span class="d">${esc(line1)}</span><small>${esc(line2)}${x[3]&&x[3]!=="대한민국"?" · "+esc(x[3]):""}${othersOf(cur,x).length?` · <span class="hb">${othersOf(cur,x).map(s=>(nowOf(s)?"현 ":"전 ")+esc(s.g.ko)).join(", ")}</span>`:""}</small></button>`}
 
 function renderBasic(g){
   $("#poster").innerHTML=`<div class="top"><span>출처: 나무위키 '걸그룹/목록'</span><span>${GEN[g.gen][0]} 걸그룹 <button class="favbtn${favs.has(g.id)?" on":""}" data-fav="${g.id}" aria-pressed="${favs.has(g.id)}">${favs.has(g.id)?"★ 즐겨찾기":"☆ 즐겨찾기"}</button></span></div>
@@ -310,7 +350,7 @@ function albHtml(g){
   let rows=(albCty==="국내"?dom:frn).filter(a=>albKind==="전체"||a.k===albKind);
   rows=[...rows].sort((a,b)=>albSort==="new"?b.d.localeCompare(a.d):a.d.localeCompare(b.d));
   const kindLbl=a=>a.n?`${esc(a.k)} <i>${a.n}집</i>`:esc(a.k);
-  const body=rows.length?rows.map(a=>`<tr><td class="k">${kindLbl(a)}</td><td><b>${esc(a.t)}</b>${a.c?`<span class="cbadge">${esc(a.c)}</span>`:""}</td><td>${esc(a.d)}</td><td>${a.tt?esc(a.tt):'<span class="dm">확인 중</span>'}</td><td><span class="dm">확인 중</span></td><td class="go"><a class="mv" href="${yt(g.en+" "+a.t)}" target="_blank" rel="noopener" aria-label="${esc(a.t)} 유튜브에서 보기">▶</a><a class="mv ytm" href="${ytm(g.en+" "+a.t)}" target="_blank" rel="noopener" aria-label="${esc(a.t)} 유튜브 뮤직에서 듣기">♫</a></td></tr>`).join(""):`<tr><td colspan="6" class="dm">${all.length?"조건에 맞는 앨범이 없습니다.":"앨범 정보가 아직 없습니다."}</td></tr>`;
+  const body=rows.length?rows.map(a=>`<tr><td class="k">${kindLbl(a)}</td><td><b>${esc(a.t)}</b>${a.c?`<span class="cbadge">${esc(a.c)}</span>`:""}</td><td>${esc(a.d)}</td><td>${a.tt?esc(a.tt):'<span class="dm">확인 중</span>'}</td><td><span class="dm">확인 중</span></td><td class="go"><a class="mv" href="${yt(g.en+" "+a.t)}" target="_blank" rel="noopener" aria-label="${esc(a.t)} 유튜브에서 보기">▶</a><a class="mv ytm" href="${ytm(g.en+" "+a.t)}" target="_blank" rel="noopener" aria-label="${esc(a.t)} 유튜브 뮤직에서 듣기">♫</a><button type="button" class="mv add${inTray(g.id,a.t)?" on":""}" data-add="${esc(g.id+"\t"+a.t)}" aria-label="${esc(a.t)} 담고 유튜브 뮤직에서 검색">＋</button></td></tr>`).join(""):`<tr><td colspan="6" class="dm">${all.length?"조건에 맞는 앨범이 없습니다.":"앨범 정보가 아직 없습니다."}</td></tr>`;
   return `<div class="box full s-albums"><div class="mhead"><span class="lab">앨범 ${all.length}</span></div>
   <div class="atool"><div class="seg" role="group" aria-label="국내·국외"><button data-ak="국내" class="${albCty==="국내"?"on":""}">국내 ${dom.length}</button><button data-ak="국외" class="${albCty==="국외"?"on":""}">국외 ${frn.length}</button></div>
   ${albKinds.map(k=>`<button class="achip${albKind===k?" on":""}" data-af="${k}">${k}</button>`).join("")}
@@ -325,7 +365,7 @@ function render(g){
   const ms=sorted(g.m),fs=sorted(g.f);g._m=ms;g._f=fs;
   const cols=g.m.length<=4?2:g.m.length<=6?3:4;
   const tiles=g.m.map((x,i)=>{const pic=picSrc(g,x);return `<button class="tile${pic?" has":""}" data-i="${ms.indexOf(x)}" data-f="0" data-c="${esc(x[0][0])}" style="background:${HUES[i%HUES.length]}${pic?` url(${esc(pic)});--fy:${picY(g,x)}%`:""}"><b>${esc(x[0])}</b><small>${esc((x[4]||"멤버").split(",")[0])}</small></button>`}).join("");
-  const songs=g.songs.map((s,i)=>`<li><span class="n">${i===0?"♛":i+1}</span><span class="t">${esc(s[0])}${s[1]?`<small>${esc(s[1])}</small>`:""}</span><span class="mvs"><a class="mv" href="${yt(g.en+" "+s[0]+" official MV")}" target="_blank" rel="noopener" aria-label="${esc(s[0])} 뮤직비디오 유튜브에서 보기">▶ MV</a><a class="mv ytm" href="${ytm(g.en+" "+s[0])}" target="_blank" rel="noopener" aria-label="${esc(s[0])} 유튜브 뮤직에서 듣기">♫ Music</a></span></li>`).join("");
+  const songs=g.songs.map((s,i)=>`<li><span class="n">${i===0?"♛":i+1}</span><span class="t">${esc(s[0])}${s[1]?`<small>${esc(s[1])}</small>`:""}</span><span class="mvs"><a class="mv" href="${yt(g.en+" "+s[0]+" official MV")}" target="_blank" rel="noopener" aria-label="${esc(s[0])} 뮤직비디오 유튜브에서 보기">▶ MV</a><a class="mv ytm" href="${ytm(g.en+" "+s[0])}" target="_blank" rel="noopener" aria-label="${esc(s[0])} 유튜브 뮤직에서 듣기">♫ Music</a><button type="button" class="mv add${inTray(g.id,s[0])?" on":""}" data-add="${esc(g.id+"\t"+s[0])}" aria-label="${esc(s[0])} 담고 유튜브 뮤직에서 검색">＋ 담기</button></span></li>`).join("");
   const span=years(g.debut,g.end&&/^\d{4}/.test(g.end)?g.end:null);
   const endRow=g.end?`<tr><th>${esc(g.endT||"활동 종료")}</th><td>${esc(yy(g.end))}</td></tr>`:"";
   const right=g.yt?`<div class="box"><span class="lab">유튜브 구독자</span><div class="stat">${g.yt.map(y=>`<div>${esc(y[0])}</div><div class="v">${esc(y[1])} 명</div>`).join("")}</div><div class="links" style="margin-top:10px"><a href="${namu(g.ko+"(아이돌)")}" target="_blank" rel="noopener">나무위키 ↗</a></div></div>`
@@ -377,11 +417,13 @@ function openMem(x,former){
   const rows=[["본명",x[1]||"미확인"],["생년월일",x[2]?yy(x[2]):"미확인"],["별자리",star(x[2])||"-"],["띠",tti(x[2])?tti(x[2])+" (출생 연도 기준)":"-"],["국적",x[3]||"미확인"],["출생지",x[5]||"미확인"],["포지션",x[4]||"미확인"],["개인 활동",x[6]||"-"],["그룹 데뷔",yy(cur.debut)]];
   if(former)rows.push(["탈퇴일",x[7]?yy(x[7]):"미확인"],["탈퇴 사유",x[8]||"-"]);
   else if(rank)rows.push(["그룹 내 나이",`${rank}번째 / ${cur.m.length}명 ${rank===1?"(맏언니)":rank===order.length?"(막내)":""}`]);
-  $("#dbody").innerHTML=`${former?'<span class="left">탈퇴 멤버</span>':""}
+  const lst=[...(cur._m||[]),...(cur._f||[])];
+  $("#dbody").innerHTML=`${lst.length>1?'<div class="dnav"><button type="button" data-nav="-1">‹ 이전 멤버</button><button type="button" data-nav="1">다음 멤버 ›</button></div>':""}${former?'<span class="left">탈퇴 멤버</span>':""}
    <div class="pic"><div class="ph" style="${pic?`background-image:url(${esc(pic)})`:""}">${pic?"":esc(x[0][0])}</div><div class="btns"><label class="pbtn">${pic?"사진 바꾸기":"사진 추가"}<input type="file" accept="image/*" id="pfile"></label>${mine?'<button class="pbtn ghost" id="pdel">사진 삭제</button>':""}<small id="pmsg" style="color:#555">${!mine&&d?"직접 올린 사진이 있으면 이 브라우저에서는 그 사진이 우선입니다. ":""}이미지를 여기로 끌어다 놓아도 됩니다. 이 브라우저에만 저장됩니다.</small></div></div>
    ${!mine&&d?credit(d):""}
    <div class="kpis"><div><b>${a!=null?"만 "+a+"세":"-"}</b><span>현재 나이</span></div><div><b>${debutAge!=null?"만 "+debutAge+"세":"-"}</b><span>데뷔 당시</span></div><div><b>${former?(tenure!=null?"약 "+tenure.toFixed(1)+"년":"-"):(years(cur.debut,cur.end&&/^\d{4}/.test(cur.end)?cur.end:null)??0).toFixed(1)+"년"}</b><span>${former?"재적 기간":"그룹 활동"}</span></div></div>
    <table>${rows.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1])}</td></tr>`).join("")}</table>
+   ${histHtml(cur,x)}
    ${(()=>{const ms=((window.GG_SOCIAL||{})[cur.id]||{}).m||{};const o=ms[x[0]]||(x[1]&&ms[x[1]]);const r=o?socRow(cur.id+":"+x[0],o):"";return r?`<div style="margin-top:12px">${r}</div>`:""})()}<div class="links" style="margin-top:12px"><a href="${namu(x[0]+"("+cur.ko+")")}" target="_blank" rel="noopener">나무위키 ↗</a><a href="${yt(cur.en+" "+x[0]+" 직캠")}" target="_blank" rel="noopener">직캠 영상 ↗</a><a href="https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=${encodeURIComponent(cur.en+" "+x[0])}" target="_blank" rel="noopener">위키미디어 커먼즈 (자유 라이선스) ↗</a><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(cur.ko+" "+x[0]+" 프로필 사진")}" target="_blank" rel="noopener">구글 이미지 ↗</a></div>`;
   $("#dlg").showModal();
 }
@@ -422,6 +464,54 @@ $("#poster").addEventListener("click",e=>{const b=e.target.closest("[data-ak],[d
 $("#histBtn").addEventListener("click",()=>$("#hdlg").showModal());
 $("#hx").addEventListener("click",()=>$("#hdlg").close());
 $("#hdlg").addEventListener("click",e=>{if(e.target.id==="hdlg")$("#hdlg").close()});
+/* 담은 곡(ggtray): [{g:그룹id,t:제목}] */
+let tray;try{const v=JSON.parse(localStorage.getItem("ggtray"));tray=Array.isArray(v)?v.filter(o=>o&&typeof o.g==="string"&&typeof o.t==="string"):[]}catch(e){tray=[]}
+const inTray=(gid,t)=>tray.some(o=>o.g===gid&&o.t===t);
+const saveTray=()=>{try{localStorage.setItem("ggtray",JSON.stringify(tray))}catch(e){}$("#trayN").textContent=tray.length};
+const grp=id=>G.find(g=>g.id===id);
+function addTray(gid,t){const g=grp(gid);if(!g||!t)return;if(!inTray(gid,t)){tray.push({g:gid,t});saveTray()}window.open(ytm(g.en+" "+t),"_blank","noopener")}
+function trayHtml(){if(!tray.length)return'<p class="note">담은 곡이 없습니다. 인기곡·앨범의 ＋ 버튼으로 담을 수 있습니다.</p>';
+  return tray.map((o,i)=>{const g=grp(o.g);const en=g?g.en:"";return `<div class="trow"><span><b>${esc(o.t)}</b><small>${esc(g?g.ko:o.g)}</small></span><a class="mv ytm" href="${ytm(en+" "+o.t)}" target="_blank" rel="noopener">♫ 열기</a><button type="button" class="mv" data-tdel="${i}" aria-label="${esc(o.t)} 빼기">빼기</button></div>`}).join("")+`<div class="btns" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button type="button" class="pbtn" id="tcopy">목록 복사</button><button type="button" class="pbtn ghost" id="tclr">모두 비우기</button></div><p class="note" id="tmsg"></p>`}
+function showTray(){$("#tbody").innerHTML=trayHtml();if(!$("#tdlg").open)$("#tdlg").showModal()}
+$("#trayN").textContent=tray.length;
+$("#trayBtn").addEventListener("click",showTray);
+$("#tx").addEventListener("click",()=>$("#tdlg").close());
+$("#tdlg").addEventListener("click",async e=>{
+  if(e.target.id==="tdlg")return $("#tdlg").close();
+  const d=e.target.closest("[data-tdel]");if(d){tray.splice(+d.dataset.tdel,1);saveTray();$("#tbody").innerHTML=trayHtml();if(cur&&!cur.basic)render(cur);return}
+  if(e.target.id==="tclr"){tray=[];saveTray();$("#tbody").innerHTML=trayHtml();if(cur&&!cur.basic)render(cur);return}
+  if(e.target.id==="tcopy"){const txt=tray.map(o=>{const g=grp(o.g);return (g?g.en:o.g)+" - "+o.t}).join("\n");let m="복사했습니다.";try{await navigator.clipboard.writeText(txt)}catch(x){m="복사하지 못했습니다. 브라우저 권한을 확인해 주세요."}$("#tmsg").textContent=m}
+});
+$("#poster").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const [gid,t]=b.dataset.add.split("\t");addTray(gid,t);render(cur)});
+
+/* 소속 이력 칩 이동, 이전/다음 멤버 */
+function openByName(gid,name){const g=grp(gid);if(!g)return;render(g);let x=g.m.find(v=>v[0]===name),f=0;if(!x){x=g.f.find(v=>v[0]===name);f=1}if(x){openMem(x,!!f);$("#dbody").scrollTop=0}}
+$("#dlg").addEventListener("click",e=>{
+  const go=e.target.closest("[data-go]");if(go){const [gid,name]=go.dataset.go.split("\t");openByName(gid,name);return}
+  const nv=e.target.closest("[data-nav]");if(nv){const l=[...(cur._m||[]),...(cur._f||[])],i=l.indexOf(openX);if(i<0)return;const j=(i+(+nv.dataset.nav)+l.length)%l.length;openMem(l[j],j>=cur._m.length);$("#dbody").scrollTop=0}
+});
+$("#dlg").addEventListener("keydown",e=>{if(e.target.closest("input,textarea")||e.altKey||e.ctrlKey||e.metaKey)return;const d=e.key==="ArrowLeft"?-1:e.key==="ArrowRight"?1:0;if(!d||!$("#dlg").open)return;const l=[...(cur._m||[]),...(cur._f||[])],i=l.indexOf(openX);if(i<0||l.length<2)return;e.preventDefault();const j=(i+d+l.length)%l.length;openMem(l[j],j>=cur._m.length);$("#dbody").scrollTop=0});
+
+/* 내 데이터 백업: 올린 사진(ggphoto:*)·즐겨찾기·담은 곡 */
+const BAK_VER="gg-backup-1";
+$("#bakBtn").addEventListener("click",()=>$("#bdlg").showModal());
+$("#bx").addEventListener("click",()=>$("#bdlg").close());
+$("#bdlg").addEventListener("click",e=>{if(e.target.id==="bdlg")$("#bdlg").close()});
+$("#bexp").addEventListener("click",()=>{
+  const o={v:BAK_VER,at:new Date().toISOString().slice(0,10),photos:{},fav:[...favs],tray};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("ggphoto:"))o.photos[k]=localStorage.getItem(k)}}catch(e){}
+  const url=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=`gg-archive-backup-${o.at}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $("#bmsg").textContent=`사진 ${Object.keys(o.photos).length}장, 즐겨찾기 ${o.fav.length}개, 담은 곡 ${o.tray.length}곡을 저장했습니다.`});
+$("#bimp").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;const m=$("#bmsg");
+  if(f.size>40*1024*1024){m.textContent="파일이 너무 큽니다(40MB 초과).";return}
+  try{const o=JSON.parse(await f.text());if(!o||o.v!==BAK_VER)throw 0;
+    let n=0,skip=0;for(const [k,v] of Object.entries(o.photos||{})){if(!/^ggphoto:[^:]+:.+$/.test(k)||typeof v!=="string"||!/^data:image\/(jpeg|png|webp);base64,/.test(v)||v.length>2e6){skip++;continue}try{localStorage.setItem(k,v);n++}catch(x){skip++}}
+    if(Array.isArray(o.fav)){o.fav.filter(v=>typeof v==="string").forEach(v=>favs.add(v));try{localStorage.setItem("ggfav",JSON.stringify([...favs]))}catch(x){}}
+    if(Array.isArray(o.tray)){for(const t of o.tray)if(t&&typeof t.g==="string"&&typeof t.t==="string"&&!inTray(t.g,t.t))tray.push({g:t.g,t:t.t});saveTray()}
+    m.textContent=`사진 ${n}장을 불러왔습니다.${skip?` 건너뜀 ${skip}장.`:""}`;renderList();if(cur)render(cur)}
+  catch(x){m.textContent="이 아카이브의 백업 파일이 아닙니다."}});
+
 function fromHash(){const id=location.hash.slice(1).replace(/^g-/,"");render(G.find(g=>g.id===id)||G.find(g=>g.id==="rescene"))}
 addEventListener("hashchange",fromHash);
 fromHash();

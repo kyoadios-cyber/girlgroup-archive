@@ -13,6 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="걸그룹 아카이브">
 <link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="menus/menus.css">
 <style>
 /* VOICE: 연예 매체 인포그래픽 카드처럼 굵고 즉각적
    IDEA: 인스타그램 '한 장 요약' 포스터 — 흰 종이 위 검은 괘선 표, 빨간 숫자
@@ -201,26 +202,28 @@ button,.pbtn,.mv,.chk,.tag{border-radius:6px}
 </style>
 </head>
 <body>
+<header class="tabs" id="tabs" role="tablist" aria-label="상위 메뉴"><button role="tab" data-m="group">그룹</button><button role="tab" data-m="today">오늘</button><button role="tab" data-m="members">멤버</button><button role="tab" data-m="albums">앨범</button><button role="tab" data-m="timeline">연표</button><button role="tab" data-m="quiz">퀴즈</button><button role="tab" data-m="stats">통계</button></header>
 <div class="app">
   <aside>
     <div class="brand">K-POP 걸그룹 아카이브<small>나무위키 걸그룹 목록 전체 · 세대별 가나다순</small></div>
     <div class="search"><input id="q" type="search" placeholder="그룹·멤버 이름 검색 (예: 윈터, IVE)" aria-label="검색" autocomplete="off"></div>
     <div class="opts"><span id="count"></span><label><input type="checkbox" id="onlyDetail"> 상세 프로필만</label></div>
     <div class="sfil" id="sfil" role="group" aria-label="상태 필터"><button data-st="all" class="on">전체</button><button data-st="활동">활동</button><button data-st="중단">중단</button><button data-st="해체">해체</button><button data-st="fav">★ 즐겨찾기</button><button data-st="stale">재확인 필요</button></div>
-    <div class="gtools"><button id="openAll">모두 펼치기</button><button id="closeAll">모두 접기</button><button id="histBtn">이력 Rev.6</button></div>
+    <div class="gtools"><button id="openAll">모두 펼치기</button><button id="closeAll">모두 접기</button><button id="histBtn">이력 Rev.7</button></div>
     <div class="gtools"><button id="trayBtn">♫ 담은 곡 <span id="trayN">0</span></button><button id="bakBtn">내 데이터 백업</button></div>
     <div class="legend" aria-label="상태 범례"><span><i class="dot"></i>활동</span><span><i class="dot pause"></i>중단</span><span><i class="dot off"></i>해체</span><span><i class="dot unk"></i>미확인</span></div>
     <nav class="list" id="list" aria-label="걸그룹 목록"></nav>
   </aside>
   <main>
+    <section id="view" hidden aria-live="polite"></section>
     <article class="poster" id="poster" aria-live="polite"></article>
-    <p class="foot">자료: 나무위키 '걸그룹/목록'과 언론 보도·위키백과 종합 (Rev.6 · 2026-12-24 기준, 그룹별 최종 확인일은 프로필 표 참고). 날짜는 YY-MM-DD, 연·월까지만 확인된 항목은 그 범위로 적었습니다. 포지션은 나무위키 표기를 요약했습니다. 'MV' 버튼은 유튜브, 'Music' 버튼은 유튜브 뮤직 검색 결과로 연결됩니다. 앨범 목록은 뮤직브레인즈(공개 음반 DB, CC0) 자료를 자동 분류한 것입니다. 멤버 기본 사진은 위키미디어 커먼즈의 자유 라이선스(CC) 자료이며, 작성자와 라이선스는 멤버 프로필에 표시됩니다.</p>
+    <p class="foot">자료: 나무위키 '걸그룹/목록'과 언론 보도·위키백과 종합 (Rev.7 · 2026-12-24 기준, 그룹별 최종 확인일은 프로필 표 참고). 날짜는 YY-MM-DD, 연·월까지만 확인된 항목은 그 범위로 적었습니다. 포지션은 나무위키 표기를 요약했습니다. 'MV' 버튼은 유튜브, 'Music' 버튼은 유튜브 뮤직 검색 결과로 연결됩니다. 앨범 목록은 뮤직브레인즈(공개 음반 DB, CC0) 자료를 자동 분류한 것입니다. 멤버 기본 사진은 위키미디어 커먼즈의 자유 라이선스(CC) 자료이며, 작성자와 라이선스는 멤버 프로필에 표시됩니다.</p>
   </main>
 </div>
 <dialog id="dlg" aria-labelledby="dn"><div class="dh"><h3 id="dn"></h3><p id="dsub"></p><button class="x" id="dx" aria-label="닫기">×</button></div><div class="db" id="dbody"></div></dialog>
 <dialog id="tdlg" aria-labelledby="tn"><div class="dh"><h3 id="tn">담은 곡</h3><p>이 브라우저에만 저장됩니다. 곡을 누르면 유튜브 뮤직 검색이 열리고, 거기서 곡 메뉴의 '재생목록에 저장'으로 담을 수 있습니다.</p><button class="x" id="tx" aria-label="닫기">×</button></div><div class="db" id="tbody"></div></dialog>
 <dialog id="bdlg" aria-labelledby="bn"><div class="dh"><h3 id="bn">내 데이터 백업</h3><p>올린 사진·즐겨찾기·담은 곡을 파일 하나로 저장하고, 다른 기기에서 불러옵니다.</p><button class="x" id="bx" aria-label="닫기">×</button></div><div class="db"><div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="pbtn" id="bexp">백업 파일 저장</button><label class="pbtn ghost">백업 파일 불러오기<input type="file" accept="application/json,.json" id="bimp"></label></div><p class="note" id="bmsg" style="margin-top:10px">불러오면 같은 항목은 덮어씁니다. 파일은 이 아카이브가 만든 것만 읽습니다.</p></div></dialog>
-<dialog id="hdlg" aria-labelledby="hn"><div class="dh"><h3 id="hn">변경 이력</h3><p>현재 판 Rev.6 · 2026-12-24</p><button class="x" id="hx" aria-label="닫기">×</button></div><div class="db"><div class="rev"><div><b>Rev.6 · 2026-12-24</b><br>· 멤버 카드에 전 그룹 이력 병합: 본명·생년월일이 같은 사람의 소속 이력 타임라인과 재적 시기 앨범(그룹 데뷔일~탈퇴·해체 기준 추정), 이력 칩으로 그룹 이동<br>· 그룹 페이지 멤버에 현/전 소속 표시, 검색에서 같은 사람의 다른 그룹 표시<br>· 멤버 카드에서 이전/다음 멤버로 넘겨 보기(좌우 방향키)<br>· 인기곡·앨범에 ＋ 담기 버튼(유튜브 뮤직 검색을 바로 열고 '담은 곡' 목록에 저장)<br>· 상태 필터에 '재확인 필요', 확인일 경과 일수 표시<br>· 내 데이터(올린 사진·즐겨찾기·담은 곡) 백업/복원 파일<br>· 모든 버튼을 사각 라운드로 통일<br>· 앨범 표 보강(나무위키 음반 문서 기준): 소녀시대·원더걸스·카라·2NE1·티아라·포미닛·씨스타·시크릿·다비치·브라운아이드걸스·쥬얼리·베이비복스·미쓰에이·브레이브걸스 14팀의 정규·미니·싱글 N집, 타이틀곡, 발매일</div><div><b>Rev.5 · 2026-12-12</b><br>· 앨범 표를 나무위키 음반 문서 기준으로 보강(44팀): 정식 앨범명, 정규·미니·싱글 N집, 타이틀곡, 국내/일본/영어 구분. 발매일은 뮤직브레인즈와 맞춰 채움</div><div><b>Rev.4 · 2026-12-12</b><br>· 앨범 표 추가(국내/국외, 정규·미니·싱글 N집, 발매일, 종류 필터, 정렬), 곡마다 유튜브 뮤직 검색 버튼<br>· 레이아웃 정리: 멤버 사진 타일 3:4, 멤버 카드에 원형 사진, 멤버를 인기곡보다 위로, 사이드바 버튼 한 줄<br>· 앨범 자료는 뮤직브레인즈 기반 자동 분류이며 타이틀곡은 싱글만 채움, 나머지는 확인 중</div><div><b>Rev.3 · 2026-12-12</b><br>· 멤버 기본 사진 추가: 위키미디어 커먼즈 자유 라이선스(CC) 사진, 55팀 332명. 얼굴 중심으로 자르고 축소한 사본이며 작성자·라이선스·원본 링크를 프로필에 표시<br>· 직접 올린 사진(이 브라우저에만 저장)이 있으면 그것을 먼저 보여 줌<br>· 사진이 없는 멤버는 이니셜 타일로 둠</div><div><b>Rev.2 · 2026-12-12</b><br>· 상태 필터, ★ 즐겨찾기(이 브라우저에만 저장), 그룹별 최종 확인일 추가<br>· 최신화: 뉴진스(2026-12-08 어도어 발표), 아이오아이 10주년 EP, 케플러 6인 EP, 에버글로우 소속사·EP, 프로미스나인 정규 2집<br>· 상세 프로필 신규 9팀: 우주소녀, 이달의 소녀, 브레이브걸스, 피프티피프티, 비비지, 트리플에스, 라붐, 애프터스쿨, 에스투잇<br>· 공식 계정 아이콘(유튜브·인스타·X 등, 위키데이터 기준): 그룹 약 60팀, 멤버 약 300명, 모호한 계정은 비움<br>· 신규 프로필의 본명·생년월일은 확인된 출처가 없어 '미확인'으로 비워 둠</div><div><b>Rev.1 · ~2026-11</b><br>나무위키 걸그룹 목록 전체 + 상세 프로필 약 55팀, 멤버 개인 프로필, 사진 등록</div></div></div></dialog>
+<dialog id="hdlg" aria-labelledby="hn"><div class="dh"><h3 id="hn">변경 이력</h3><p>현재 판 Rev.7 · 2026-12-24</p><button class="x" id="hx" aria-label="닫기">×</button></div><div class="db"><div class="rev"><div><b>Rev.7 · 2026-12-24</b><br>· 화면 맨 위에 상위 메뉴 신설: 그룹 · 오늘 · 멤버 · 앨범 · 연표 · 퀴즈 · 통계 (첫 화면은 오늘)<br>· 오늘의 기록: 오늘 생일인 멤버, 오늘 발매했던 앨범, 데뷔 기념일, 월별 달력<br>· 멤버 찾기: 세대·국적·포지션·출생연도·상태 필터와 사진 카드<br>· 앨범 전체 보기: 모든 팀 앨범을 연도별로, 종류·구분·세대 필터와 ＋ 담기<br>· 세대 연표: 팀별 활동 기간 막대 비교 · 멤버 퀴즈: 사진 보고 이름 맞히기 · 통계: 소속사·연도별 데뷔·국적 분포</div><div><b>Rev.6 · 2026-12-24</b><br>· 멤버 카드에 전 그룹 이력 병합: 본명·생년월일이 같은 사람의 소속 이력 타임라인과 재적 시기 앨범(그룹 데뷔일~탈퇴·해체 기준 추정), 이력 칩으로 그룹 이동<br>· 그룹 페이지 멤버에 현/전 소속 표시, 검색에서 같은 사람의 다른 그룹 표시<br>· 멤버 카드에서 이전/다음 멤버로 넘겨 보기(좌우 방향키)<br>· 인기곡·앨범에 ＋ 담기 버튼(유튜브 뮤직 검색을 바로 열고 '담은 곡' 목록에 저장)<br>· 상태 필터에 '재확인 필요', 확인일 경과 일수 표시<br>· 내 데이터(올린 사진·즐겨찾기·담은 곡) 백업/복원 파일<br>· 모든 버튼을 사각 라운드로 통일<br>· 앨범 표 보강(나무위키 음반 문서 기준): 소녀시대·원더걸스·카라·2NE1·티아라·포미닛·씨스타·시크릿·다비치·브라운아이드걸스·쥬얼리·베이비복스·미쓰에이·브레이브걸스 14팀의 정규·미니·싱글 N집, 타이틀곡, 발매일</div><div><b>Rev.5 · 2026-12-12</b><br>· 앨범 표를 나무위키 음반 문서 기준으로 보강(44팀): 정식 앨범명, 정규·미니·싱글 N집, 타이틀곡, 국내/일본/영어 구분. 발매일은 뮤직브레인즈와 맞춰 채움</div><div><b>Rev.4 · 2026-12-12</b><br>· 앨범 표 추가(국내/국외, 정규·미니·싱글 N집, 발매일, 종류 필터, 정렬), 곡마다 유튜브 뮤직 검색 버튼<br>· 레이아웃 정리: 멤버 사진 타일 3:4, 멤버 카드에 원형 사진, 멤버를 인기곡보다 위로, 사이드바 버튼 한 줄<br>· 앨범 자료는 뮤직브레인즈 기반 자동 분류이며 타이틀곡은 싱글만 채움, 나머지는 확인 중</div><div><b>Rev.3 · 2026-12-12</b><br>· 멤버 기본 사진 추가: 위키미디어 커먼즈 자유 라이선스(CC) 사진, 55팀 332명. 얼굴 중심으로 자르고 축소한 사본이며 작성자·라이선스·원본 링크를 프로필에 표시<br>· 직접 올린 사진(이 브라우저에만 저장)이 있으면 그것을 먼저 보여 줌<br>· 사진이 없는 멤버는 이니셜 타일로 둠</div><div><b>Rev.2 · 2026-12-12</b><br>· 상태 필터, ★ 즐겨찾기(이 브라우저에만 저장), 그룹별 최종 확인일 추가<br>· 최신화: 뉴진스(2026-12-08 어도어 발표), 아이오아이 10주년 EP, 케플러 6인 EP, 에버글로우 소속사·EP, 프로미스나인 정규 2집<br>· 상세 프로필 신규 9팀: 우주소녀, 이달의 소녀, 브레이브걸스, 피프티피프티, 비비지, 트리플에스, 라붐, 애프터스쿨, 에스투잇<br>· 공식 계정 아이콘(유튜브·인스타·X 등, 위키데이터 기준): 그룹 약 60팀, 멤버 약 300명, 모호한 계정은 비움<br>· 신규 프로필의 본명·생년월일은 확인된 출처가 없어 '미확인'으로 비워 둠</div><div><b>Rev.1 · ~2026-11</b><br>나무위키 걸그룹 목록 전체 + 상세 프로필 약 55팀, 멤버 개인 프로필, 사진 등록</div></div></div></dialog>
 <script src="data.js"></script>
 <script src="social.js"></script>
 <script src="photos.js"></script>
@@ -485,7 +488,7 @@ $("#tdlg").addEventListener("click",async e=>{
 $("#poster").addEventListener("click",e=>{const b=e.target.closest("[data-add]");if(!b)return;const [gid,t]=b.dataset.add.split("\t");addTray(gid,t);render(cur)});
 
 /* 소속 이력 칩 이동, 이전/다음 멤버 */
-function openByName(gid,name){const g=grp(gid);if(!g)return;render(g);let x=g.m.find(v=>v[0]===name),f=0;if(!x){x=g.f.find(v=>v[0]===name);f=1}if(x){openMem(x,!!f);$("#dbody").scrollTop=0}}
+function openByName(gid,name){const g=grp(gid);if(!g)return;if(curMenu==="group")render(g);else{cur=g;g._m=sorted(g.m);g._f=sorted(g.f)}let x=g.m.find(v=>v[0]===name),f=0;if(!x){x=g.f.find(v=>v[0]===name);f=1}if(x){openMem(x,!!f);$("#dbody").scrollTop=0}}
 $("#dlg").addEventListener("click",e=>{
   const go=e.target.closest("[data-go]");if(go){const [gid,name]=go.dataset.go.split("\t");openByName(gid,name);return}
   const nv=e.target.closest("[data-nav]");if(nv){const l=[...(cur._m||[]),...(cur._f||[])],i=l.indexOf(openX);if(i<0)return;const j=(i+(+nv.dataset.nav)+l.length)%l.length;openMem(l[j],j>=cur._m.length);$("#dbody").scrollTop=0}
@@ -512,7 +515,33 @@ $("#bimp").addEventListener("change",async e=>{
     m.textContent=`사진 ${n}장을 불러왔습니다.${skip?` 건너뜀 ${skip}장.`:""}`;renderList();if(cur)render(cur)}
   catch(x){m.textContent="이 아카이브의 백업 파일이 아닙니다."}});
 
-function fromHash(){const id=location.hash.slice(1).replace(/^g-/,"");render(G.find(g=>g.id===id)||G.find(g=>g.id==="rescene"))}
+/* 상위 메뉴: 화면 코드는 menus/<이름>.js 를 누를 때 처음 한 번만 읽음 */
+const MENUS=["today","members","albums","timeline","quiz","stats"];
+let curMenu="group";
+const CTX={D,G,esc,today,age,isFull,yy,GEN,HUES,picSrc,picY,pkey,ko,dotCls,stLabel,grp,inTray,
+  goGroup:id=>{location.hash="#"+id},
+  openMember:(gid,name)=>openByName(gid,name),
+  addTray:(gid,t)=>addTray(gid,t),
+  photoCredit:(g,x)=>getPic(g,x)?"":(dflt(g,x)?credit(dflt(g,x)):"")};
+const loaded={};
+function loadMenu(m){return loaded[m]||(loaded[m]=new Promise((ok,no)=>{const s=document.createElement("script");s.src="menus/"+m+".js";s.onload=ok;s.onerror=()=>{delete loaded[m];no()};document.head.appendChild(s)}))}
+async function setMenu(m){
+  const g=m==="group";curMenu=m;
+  document.querySelector(".app").classList.toggle("nomenu",!g);
+  $("#poster").hidden=!g;document.querySelector(".foot").hidden=!g;$("#view").hidden=g;
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.m===m)));
+  if(g)return;
+  const v=$("#view");v.onclick=null;v.innerHTML='<div class="mn"><div class="mn-b mn-empty">불러오는 중…</div></div>';
+  try{await loadMenu(m);if(curMenu!==m)return;window.GG_MENUS[m](v,CTX)}
+  catch(e){if(curMenu===m)v.innerHTML='<div class="mn"><div class="mn-b mn-empty">화면을 불러오지 못했습니다. 새로고침해 주세요.</div></div>'}
+  scrollTo(0,0);
+}
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=b.dataset.m;location.hash=m==="group"?"#"+(cur?cur.id:"rescene"):"#m-"+m});
+addEventListener("keydown",e=>{if(curMenu==="quiz"&&window.GG_MENUS&&GG_MENUS.quiz&&GG_MENUS.quiz.key)GG_MENUS.quiz.key(e)});
+function fromHash(){const h=location.hash.slice(1).replace(/^g-/,"");
+  if(!h){setMenu("today");return}
+  if(h.startsWith("m-")){const m=h.slice(2);setMenu(MENUS.includes(m)?m:"today");return}
+  setMenu("group");render(G.find(g=>g.id===h)||G.find(g=>g.id==="rescene"))}
 addEventListener("hashchange",fromHash);
 fromHash();
 }

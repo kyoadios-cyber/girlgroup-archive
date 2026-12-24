@@ -1,0 +1,71 @@
+/* 상위 메뉴(오늘·멤버·앨범·연표·퀴즈·통계) 공통 스타일. 색·글꼴은 index.html의 공용 변수를 그대로 사용 */
+.tabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;padding:8px clamp(12px,2vw,24px);background:var(--side);border-bottom:2px solid var(--ink);overflow-x:auto;scrollbar-width:thin}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border:2px solid var(--ink);background:transparent;font:18px "Black Han Sans",sans-serif;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--side)}
+.app.nomenu{grid-template-columns:minmax(0,1fr)}.app.nomenu aside{display:none}
+aside{top:62px;height:calc(100vh - 62px)}
+.mn{max-width:1040px;margin:0 auto;background:var(--paper);color:#111;border:3px solid #111;box-shadow:0 18px 40px -20px rgba(0,0,0,.45)}
+.mn .title{font-size:clamp(28px,5vw,52px)}
+.mn-b{padding:14px}
+.mn h2{font:20px "Black Han Sans",sans-serif;margin:18px 0 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.mn h2:first-child{margin-top:0}.mn h2 small{font:500 13px "Noto Sans KR";color:#555}
+.mn-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center}
+.mn-chips>b{font-size:13px;min-width:48px}
+.mn-chip{min-height:36px;padding:0 12px;border:1.5px solid #111;background:#fff;color:#111;font-size:13px;font-weight:700;border-radius:18px}
+.mn-chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.mn-in{height:44px;width:100%;max-width:360px;border:2px solid #111;padding:0 12px;font-size:16px;background:#fff;color:#111}
+.mn-note{font-size:13px;color:#555;margin:8px 0 0}
+.mn-empty{padding:18px 4px;color:#555;font-size:14px}
+.mn-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #ddd;font-size:14px;min-height:52px}.mn-row:first-of-type{border-top:0}
+.mn-row .g{flex:1;min-width:0}.mn-row small{display:block;color:#555}
+.mn-link{border:0;background:none;padding:0;font:inherit;color:#1a56c4;text-decoration:underline;cursor:pointer;text-align:left}
+.mn-av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:#ccc;display:grid;place-items:center;color:#fff;font-weight:900}
+.mn-sq{width:44px;height:44px;flex:none;background:#e4e4e4;display:grid;place-items:center;font-size:20px}
+.mn-btn{min-height:40px;padding:0 14px;border:2px solid #111;background:#fff;color:#111;font-weight:700;cursor:pointer}
+.mn-btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.mn-add{min-width:40px;min-height:40px;border:1.5px solid #111;background:#2f4fd8;color:#fff;font-weight:700;cursor:pointer}.mn-add.on{background:#0d8f6f}
+/* 달력 */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:2px solid #111;border-right:0;border-bottom:0}
+.cal>*{border-right:2px solid #111;border-bottom:2px solid #111;min-height:56px;padding:3px;font-size:13px;text-align:left;background:#fff;color:#111}
+.cal .h{min-height:30px;text-align:center;font-weight:700;background:#f1f0ec}
+.cal button{cursor:pointer;border-top:0;border-left:0;font-family:inherit}
+.cal button.sel{background:#111;color:#fff}.cal button.td{box-shadow:inset 0 0 0 3px var(--red)}
+.cal .o{background:#f6f6f3}
+.cal .dots{display:flex;gap:2px;flex-wrap:wrap;margin-top:2px}.cal .dots i{font-style:normal;font-size:11px;line-height:16px;min-width:16px;text-align:center;border-radius:8px;padding:0 4px;color:#fff}
+.dt-b{background:#d9469b}.dt-a{background:#2f4fd8}.dt-d{background:#0d8f6f}
+.cal-h{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.cal-h b{font:20px "Black Han Sans";margin-right:auto}
+.lgd{display:flex;gap:10px;font-size:12px;margin:6px 0 0;flex-wrap:wrap}.lgd i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+/* 멤버·퀴즈 카드 */
+.mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.mcard{border:2px solid #111;background:#fff;color:#111;padding:0;text-align:left;cursor:pointer;display:block}
+.mcard .ph{aspect-ratio:3/4;width:100%;object-fit:cover;display:grid;place-items:center;color:#fff;font:36px "Black Han Sans";background:#888}
+.mcard div{padding:6px 8px;font-size:13px;line-height:1.35}.mcard b{display:block;font-size:15px}.mcard small{display:block;color:#555}
+/* 앨범 */
+.yr{font:22px "Black Han Sans";margin:14px 0 2px;padding-bottom:2px;border-bottom:3px solid #111}.yr small{font:500 13px "Noto Sans KR";color:#555}
+.al-r{display:grid;grid-template-columns:84px minmax(0,1fr) 46px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #ddd;font-size:14px}
+.al-r .d{font-size:13px;color:#444}.al-r small{display:block;color:#555}
+.badge{display:inline-block;font-size:11px;border:1px solid #111;padding:0 5px;margin-left:5px;font-weight:700}
+/* 연표 */
+.tl-r{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:center;min-height:34px}
+.tl-t{position:relative;height:18px;background:repeating-linear-gradient(90deg,#eee 0 1px,transparent 1px 100%)}
+.tl-t i{position:absolute;top:2px;height:14px;border-radius:2px;background:var(--on)}
+.tl-t i.pause{background:var(--pause)}.tl-t i.off{background:#555}.tl-t i.unk{width:10px!important;border-radius:50%;background:transparent;border:2px solid #555}
+.tl-ax{position:relative;height:22px;font-size:11px;color:#555;border-bottom:2px solid #111}.tl-ax span{position:absolute;transform:translateX(-50%)}
+.tl-g{border:0;background:none;text-align:left;font:inherit;font-weight:700;cursor:pointer;color:#111;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-g small{font-weight:500;color:#555;margin-left:4px}
+/* 퀴즈 */
+.qz{max-width:420px;margin:0 auto;text-align:center}
+.qz .pic{width:min(240px,70%);aspect-ratio:3/4;margin:0 auto 12px;border:3px solid #111;background-size:cover;background-color:#888}
+.qz .opts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qz .opts2 button{min-height:52px;border:2px solid #111;background:#fff;color:#111;font-size:17px;font-weight:700;cursor:pointer}
+.qz .opts2 button.ok{background:#0d8f6f;color:#fff;border-color:#0d8f6f}.qz .opts2 button.no{background:var(--red);color:#fff;border-color:var(--red)}
+.qz .big{font:56px "Black Han Sans"}
+/* 통계 */
+.kpis2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:6px}
+.kpis2 div{border:2px solid #111;padding:8px 10px}.kpis2 b{display:block;font:30px/1.1 "Black Han Sans";color:var(--red)}.kpis2 span{font-size:13px}
+.hbar{display:grid;grid-template-columns:minmax(90px,200px) minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px;min-height:26px}
+.hbar i{display:block;height:16px;background:var(--red)}.hbar b{text-align:right}
+.vbars{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:2px solid #111;padding-top:8px}
+.vbars div{flex:1;background:var(--red);position:relative;min-width:0}.vbars div span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:10px}
+.vax{display:flex;gap:2px;font-size:10px;color:#555}.vax span{flex:1;text-align:center;overflow:hidden}
+@media(max-width:640px){.al-r{grid-template-columns:70px minmax(0,1fr) 44px}.tl-r{grid-template-columns:96px minmax(0,1fr)}.hbar{grid-template-columns:84px minmax(0,1fr) 40px}.cal>*{min-height:48px;padding:2px;font-size:12px}}
+@media(max-width:860px){aside{top:0;height:auto}}

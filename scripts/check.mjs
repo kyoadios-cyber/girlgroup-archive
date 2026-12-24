@@ -16,6 +16,10 @@ const html = readFileSync(join(src, "index.html"), "utf8");
 for (const f of ["data.js", "social.js", "photos.js", "albums.js", "sw.js"]) {
   try { new vm.Script(readFileSync(join(src, f), "utf8")); ok(`${f} 문법`); } catch (e) { bad(`${f}: ${e.message}`); }
 }
+import { readdirSync } from "node:fs";
+for (const f of readdirSync(join(src, "menus")).filter((n) => n.endsWith(".js"))) {
+  try { new vm.Script(readFileSync(join(src, "menus", f), "utf8")); ok(`menus/${f} 문법`); } catch (e) { bad(`menus/${f}: ${e.message}`); }
+}
 const ctx = { window: {} };
 vm.runInNewContext(readFileSync(join(src, "data.js"), "utf8"), ctx);
 ctx.window.GG_DETAIL?.length ? ok(`데이터 상세 ${ctx.window.GG_DETAIL.length}팀`) : bad("GG_DETAIL 비어 있음");
